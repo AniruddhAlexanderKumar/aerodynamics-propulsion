@@ -56,8 +56,8 @@ function Environment({time}:{time:number}){
   <fog attach="fog" args={[background,38+90*f.skyMix,240+130*f.skyMix]}/>
   {f.stars>0.03&&<Stars radius={130} depth={65} count={1600} factor={3*f.stars} saturation={0} fade speed={0}/>}
   {cloud>0.015&&<group position={[0,f.y-9,-25]}>
-   <Cloud position={[-16,0,0]} opacity={0.18*cloud} speed={0} width={35} depth={7} segments={12}/>
-   <Cloud position={[13,4,-12]} opacity={0.13*cloud} speed={0} width={28} depth={5} segments={12}/>
+   <Cloud position={[-16,0,0]} opacity={0.18*cloud} speed={0} scale={[4,1,3]}/>
+   <Cloud position={[13,4,-12]} opacity={0.13*cloud} speed={0} scale={[3,1,2]}/>
   </group>}
   <hemisphereLight args={['#f4f4ed','#354356',1.4-f.skyMix*0.55]}/>
   <directionalLight position={[16,25,9]} intensity={3-f.skyMix*0.7} color="#fff2dc" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-30} shadow-camera-right={30} shadow-camera-top={35} shadow-camera-bottom={-25}/>
