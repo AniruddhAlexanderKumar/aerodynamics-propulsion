@@ -1,47 +1,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-html {
-  color-scheme: light;
-}
-
-body {
-  background-color: #f5f5f3;
-  color: #171717;
-  font-family: Inter, Geist, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-::selection {
-  background: rgba(37, 99, 235, 0.18);
-}
-
-:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-  border-radius: 9999px;
-}
-
-/* Mode-change transition for the contextual panel */
-@keyframes panel-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.panel-enter {
-  animation: panel-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panel-enter {
-    animation: none;
-  }
-}
+:root{color-scheme:dark;font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}body{margin:0;background:#07101a;color:#edf1f3}button,select,input{font:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b9dfec;outline-offset:4px}
+.experience{position:relative;width:100%;height:100dvh;min-height:530px;background:#172838;overflow:hidden;isolation:isolate}
+.film-canvas{position:absolute;inset:0}.film-canvas canvas{display:block}
+.experience::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#02080e61,transparent 24%,transparent 50%,#02080e2b 78%,#02080e85)}
+.topbar{position:absolute;z-index:4;inset:0 0 auto;height:78px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 33px;border-bottom:1px solid #ffffff24}
+.brand{display:flex;align-items:center;gap:19px;white-space:nowrap}.brand strong{font-size:19px;letter-spacing:-.06em}.brand strong span{color:#9ed6e5}
+.brand small,.chapter-title small,.eyebrow,.tools-label,.editor-top,.transport-settings label,.render-note{font-size:9px;letter-spacing:.18em;font-weight:680}.brand small{color:#d0dde2a6}
+.chapter-title{justify-self:center;display:flex;flex-direction:column;gap:5px;align-items:center}.chapter-title small{color:#a4c4d1}.chapter-title strong{font-size:13px;font-weight:530}
+.round-icon{justify-self:end;background:transparent;border:1px solid #ffffff4a;color:#f3f5f6;height:34px;width:34px;display:grid;place-items:center;border-radius:100%}
+.round-icon:hover,.icon-button:hover,.quiet-action:hover{background:#ffffff1c}
+.chapter-caption{position:absolute;z-index:3;top:116px;left:36px;max-width:430px;pointer-events:none;text-shadow:0 2px 12px #0005}
+.eyebrow{color:#a9d1df}.chapter-caption h1{font-size:clamp(21px,3vw,38px);font-weight:440;letter-spacing:-.045em;line-height:1.12;margin:13px 0 11px}.chapter-caption p{font-size:11px;color:#cbd9dfb8}
+.tools{position:absolute;top:195px;left:28px;z-index:5;width:154px;display:flex;flex-direction:column;gap:9px}
+.tools-label{color:#acbac4;padding:0 10px;margin-bottom:5px}.mode-stack{display:flex;flex-direction:column;gap:3px}
+.mode{border:1px solid transparent;background:transparent;color:#d1dce5bf;text-align:left;padding:9px 11px;font-size:11px;border-radius:5px;transition:background .2s ease;white-space:nowrap}
+.mode:hover{background:#101f2e8c;color:#fff}.mode.active{background:#091724c9;border-color:#ffffff26;color:#fff;box-shadow:inset 2px 0 #b0dde5}
+.mode span{color:#a4c4cf90;font-size:9px;padding-right:11px}.tools-divider{height:1px;background:#ffffff26;margin:10px 8px 7px}
+.tools select,.transport select{background:#081824aa;color:#f6f6f6;border:1px solid #ffffff3c;border-radius:4px;font-size:11px;padding:8px}
+.quiet-action{display:flex;align-items:center;gap:8px;background:none;border:0;color:#e0e8ebbd;font-size:11px;padding:9px;text-align:left;border-radius:5px}
+.science-note{position:absolute;right:34px;bottom:207px;z-index:4;width:min(292px,calc(100vw - 70px));padding:17px 20px;border-left:1px solid #acd7e8b0;background:#08162393;backdrop-filter:blur(16px)}
+.science-note h2{margin:9px 0 7px;font-weight:550;font-size:15px}.science-note p,.sources p{font-size:11px;line-height:1.65;color:#d1dce5c7;margin:0 0 11px}
+.science-note a,.sources a{color:#bedee9;text-decoration:none;font-size:10px}.science-note a:hover,.sources a:hover{text-decoration:underline}
+.pressure-legend{margin-top:12px}.pressure-legend div{height:7px;background:linear-gradient(90deg,#397dc8,#6bd3c7,#f5a45e)}.pressure-legend small{display:block;margin-top:5px;color:#c7d8df;font-size:8px;letter-spacing:.04em}
+.sources{position:absolute;z-index:9;right:34px;top:90px;width:310px;max-width:calc(100vw - 68px);background:#091723ec;padding:21px;border:1px solid #ffffff2c}
+.sources h3{margin:0 0 13px;font-size:14px;font-weight:550}.close{float:right;color:#fff;background:none;border:0;font-size:23px}
+.editor{position:absolute;z-index:5;bottom:0;left:0;width:100%;min-height:168px;background:#07131ef0;backdrop-filter:blur(21px);border-top:1px solid #ffffff36;padding:19px 30px 22px}
+.editor-top{display:flex;justify-content:space-between;margin-bottom:15px;color:#dbe9ee}.editor-top i{color:#78909d;font-style:normal}.timecode{font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.08em}
+.chapter-track{display:flex;width:100%;height:24px;gap:2px}.track-chapter{overflow:hidden;min-width:0;background:#6f85931f;color:#9cb2bf;border:0;border-top:2px solid #647e8a7a;text-align:left;padding:6px 9px 0;font-size:9px;white-space:nowrap}
+.track-chapter.selected{border-top-color:#c8e5ed;background:#91b7c333;color:#fff}.track-chapter:hover{background:#b1d9eb36}
+.scrub{height:18px;display:flex;align-items:center;margin-top:3px}.scrub input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:3px;margin:0;background:linear-gradient(90deg,#cde6ed var(--progress),#57707e var(--progress));cursor:ew-resize}
+.scrub input[type=range]::-webkit-slider-thumb{appearance:none;height:13px;width:4px;border:none;background:#f5f9fa;border-radius:1px}.scrub input[type=range]::-moz-range-thumb{height:14px;width:5px;border:0;background:#f5f9fa;border-radius:1px}
+.transport{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.transport-group,.transport-settings{display:flex;align-items:center;gap:11px}
+.icon-button{border:0;color:#d4e1e8;background:transparent;height:31px;width:31px;display:grid;place-items:center;border-radius:4px}.replay-selected{color:#a4dbe8;background:#83c4d629}
+.play-button{height:37px;width:44px;border:1px solid #c1dce7;background:#d9e6eb;color:#112734;display:grid;place-items:center;border-radius:4px}.play-button:hover{background:#fff}
+.transport-settings label{color:#aabfc8}.transport select{padding:7px}.transport-settings>span{color:#7e99a6;font-size:9px;letter-spacing:.1em;margin-right:17px}
+.render-note{position:absolute;z-index:3;bottom:181px;left:33px;color:#b2c9d0a1;font-size:8px}.render-error{position:absolute;z-index:15;top:86px;left:50%;transform:translateX(-50%);background:#4b1c24;padding:12px 20px;font-size:12px}
+@media(max-width:760px){.topbar{height:64px;padding:0 15px;grid-template-columns:1fr auto}.brand{gap:8px}.brand small,.chapter-title{display:none}.chapter-caption{top:83px;left:17px;max-width:270px}.chapter-caption h1{font-size:23px}
+.tools{top:auto;bottom:174px;left:10px;width:auto;right:10px;gap:4px}.mode-stack{flex-flow:row wrap;gap:4px}.mode{font-size:10px;background:#0b1d2cbd;padding:8px}.mode span{display:none}
+.tools-label,.tools-divider,.tools select,.quiet-action,.tools>label{display:none}.science-note{right:11px;bottom:259px;width:min(230px,55vw);padding:10px 12px}.science-note p{font-size:10px;line-height:1.35}.science-note a{font-size:9px}
+.editor{min-height:164px;padding:14px 12px 18px}.track-chapter{padding-left:4px;font-size:8px}.transport-group,.transport-settings{gap:2px}.transport-settings>span,.transport-settings label{display:none}.transport select{width:55px}.render-note{display:none}}
+@media(max-height:670px){.science-note{bottom:188px}.chapter-caption h1{font-size:23px}.tools{top:153px}.mode{padding-top:6px;padding-bottom:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
