@@ -1,71 +1,37 @@
-# AeroLab — Product 1: Interactive 3D Rocket Aerodynamics Experience
 
-**IB MYP5 Personal Project:** *From Propulsion to Aerodynamics: An Inquiry into Rocket Motion.*
+# AeroLab
 
-AeroLab is a fictional cinematic rocket flight documentary built with React 18, TypeScript, Vite, Three.js, React Three Fiber, Drei, React Three Postprocessing, Zustand, and Tailwind CSS. It opens directly into a 3D viewport with editor-like replay controls.
+IB MYP5 Personal Project — From Propulsion to Aerodynamics: An Inquiry into Rocket Motion.
 
-> This is an **educational scripted animation**, not a trajectory calculator, CFD application, measured pressure map, or simulation of an actual launch.
+A unified React/TypeScript application with exactly two experiences: Aerodynamics and Propulsion. The three-dimensional scenes are conceptual teaching exhibits, not a flight, engine or CFD simulator.
 
-## Installation
-
-Node.js 20 or newer recommended, npm, WebGL2-compatible browser.
-
-```bash
-npm install
-npm run dev
-# http://localhost:5173
-npm run typecheck
-npm test
-npm run build
-npm run preview
-```
-
-Vite generates `dist/`. For Vercel, import this GitHub repository, select framework **Vite**, install command `npm install`, build command `npm run build`, output directory `dist`. The repository includes a compatible `vercel.json`. GitHub Actions runs TypeScript checks, Vitest and production build on `main`.
-
-## Experience and controls
-
-Four chapters form a 180-second fictional flight: Pre-launch (0–35 s), Lift-off (35–80 s), Atmospheric ascent (80–137 s), Upper atmosphere (137–180 s).
-
-The persistent editor footer provides play/pause, restart, chapter selection, rewind/forward by one 30-fps frame, forward and reverse speeds, scrubbing, chapter replay, and timecodes. The camera selector switches between directorial motion and user inspection. Drag to orbit and scroll to zoom in inspection mode. Toggle notes and fullscreen. Six visuals: airflow, pressure, drag, wake, flow separation, and atmospheric density.
-
-**Determinism:** `src/cinematic/Clock.tsx` advances exactly one Zustand timestamp; `src/lib/flight.ts` computes chapter, environment, rocket position, pitch and visual strengths from that timestamp. Tracer positions derive from fixed seed and timestamp, not accumulated particle velocity. Seeking backwards recomputes the same scene. The user-selectable mode and camera are deliberate independent presentation choices.
+## Run locally
+Use Node 22 and npm. Run `npm ci`, `npm run dev`, then open http://localhost:5173. Run `npm run build` and `npm run preview` to preview the production bundle at http://localhost:4173. No API keys or external assets are required. Deploy the `dist/` directory to a static host (Vercel: framework Vite, build command npm run build, output dist).
 
 ## Architecture
+- `src/app`: selection screen, active experience.
+- `src/components`: shared transport, annotations and camera controls.
+- `src/content/exhibits.ts`: exhibit metadata, explanations and references.
+- `src/stores/replay.ts`: Zustand replay state and actions.
+- `src/engine/timeline`: pure time sampling and the single requestAnimationFrame clock.
+- `src/engine/rendering`: Canvas, camera, common marks.
+- `src/engine/models`: original fictional exterior model.
+- `src/experiences`: independent aerodynamics and propulsion scenes.
+- `src/tests`, `tests/browser`: deterministic time tests and Chromium interaction tests.
 
-- `src/App.tsx`: Product 1 application entry.
-- `src/cinematic/Player.tsx`: full-screen experience and transport HUD.
-- `src/cinematic/store.ts`: shared Zustand transport/presentation state.
-- `src/cinematic/Clock.tsx`: single wall-clock driver for shared film time.
-- `src/lib/flight.ts`: pure, reversible scripted state.
-- `src/cinematic/Scene.tsx`: R3F camera direction, launch tower, sky, clouds, lighting, exhaust and postprocessing.
-- `src/cinematic/RocketModel.tsx`: custom procedural rocket body, surface detailing, fins, nozzle, pressure colour variant.
-- `src/cinematic/Visuals.tsx`: qualitative aerodynamics overlays.
-- `src/lib/flight.test.ts`: deterministic clock and chapter unit tests.
-- `.github/workflows/ci.yml`: automated install, typecheck, tests, production build.
+Each chapter is 14 illustrative seconds. Scenes derive their display from chapter-local time, phase and deterministic seeded markers. There are no scene-local animation clocks. Scrubbing pauses playback; resume or reverse at the selected point. The camera is an independent inspection control and is intentionally not reset when seeking. The end stops playback. The arrows and legend are qualitative. Drag and orbit with the mouse; scroll to zoom. View presets and reset are available. 
 
-Legacy fixed-rocket wind-tunnel source is preserved in `src/workspace/`, `src/components/`, `src/lib/aero.ts`, and `src/data/` for reference. Neither archival branch is modified.
+## Science and assumptions
+Aerodynamics illustrates relative airflow, qualitative pressure differences, drag direction, a symbolic boundary layer, possible separation, a disturbed wake and decreasing atmospheric density. The shapes, colours, particle spacing and motion are illustrative, not measured. The boundary-layer and pressure models do not resolve a physical flow field; wake markers are not calculated turbulent eddies.
 
-## Science integrity
+Propulsion illustrates Newton's third law, momentum exchange, thrust, mass flow terminology, exhaust velocity, specific impulse, chemical/electric energy categories and solid/liquid/hybrid material categories. Material samples and energy symbols are deliberately non-operational, isolated exhibits; no engine geometry, propellant chemistry, operating parameters, performance calculations, or instructions are provided. No quantitative comparisons or validated numerical data.
 
-**Established physical principles:** drag acts opposite motion relative to air; airflow and pressure distribution around bodies depend on geometry and conditions; adverse pressure gradients can cause boundary layer separation; disturbed wakes can occur behind bodies; air density generally falls with altitude.
+References: [NASA Glenn Beginner's Guide](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/), [NASA boundary layer](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/boundary-layer/), [NASA chemical and electric propulsion overview](https://www.nasa.gov/humans-in-space/the-propulsion-were-supplying-its-electrifying/), [OpenStax Newton's third law](https://openstax.org/books/university-physics-volume-1/pages/5-5-newtons-third-law), [OpenStax momentum conservation](https://openstax.org/books/university-physics-volume-1/pages/9-3-conservation-of-linear-momentum). Each exhibit contains a relevant source link.
 
-**Conceptual only:** scripted trajectory, simplified rocket shape and aerodynamic overlays, pressure-colour mapping (no pascals or pressure coefficients), drag arrow length (not Newtons), streamline and particle trajectories, illustrative wake and separation, altitude-to-density visual mapping. Render units do not equal metres; speed, Reynolds numbers, shock waves, thrust, real atmospheric values, stability and trajectory are not solved. Do not interpret the imagery as validated CFD.
+## Assets and limitations
+All mesh geometry, material swatches and graphics are generated procedurally in source for this project; no external models, image textures or recordings. Libraries retain their upstream licences. The rocket is a fictional exterior sculpture, not a real vehicle model. Pressure colours are a qualitative legend, not a CFD contour result. There is no atmosphere simulation or real launch sequence in the restructured product. The viewport requires WebGL; runtime limitations are shown as a visible message. GPU quality and performance depend on the device. Mobile controls retain every interaction but require vertical scrolling. No sound is included.
 
-Scientific background (not a validation of the fictional animation):
-- [NASA Glenn Beginner's Guide to Aeronautics](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/)
-- [NASA Glenn drag equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/)
-- [NASA Glenn boundary layer](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/boundary-layer/)
-- [NASA Glenn Earth atmosphere relations](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/earth-atmosphere-equation/)
-- [OpenStax Physics, drag forces](https://openstax.org/books/university-physics-volume-1/pages/6-4-drag-force-and-terminal-speed)
+## Verification
+Run `npm run typecheck`, `npm test`, `npm run build`, `npx playwright install --with-deps chromium`, then `npm run test:browser`. Browser tests use Chromium with software WebGL, exercise each exhibit, seek, frame-step, reverse, play, navigation, camera controls, toggles, fullscreen and narrow viewport layout. See the GitHub Actions run for actual results; do not treat this checklist as evidence of passed tests.
 
-## Asset attribution
-
-No third-party rocket model, imported rocket texture, HDRI, photography, video, or music. Rocket, cloud placement, surface detailing, flow particle geometry, and interface are original procedural code. Runtime dependencies are open-source packages with their own respective licensing terms; consult the package licenses before redistributing the vendor bundle.
-
-## Validation
-
-See [docs/TESTING.md](docs/TESTING.md). The GitHub commit and workflow are not evidence of a passing build by themselves. CI and a real WebGL browser must be checked before claiming release quality.
-
-## Known limitations
-
-This is a stylised procedural documentary, not a photorealistic scan or calibrated physical solution. Pressure colouring is simplistic; flow is not CFD, and flow separation is a teaching illustration. Atmosphere and cloud layers are visual rather than geospatially accurate. 3D GPU quality, responsiveness and accessible control behaviour require manual browser acceptance on the intended devices.
+Archived branches are maintained separately; this restructure only changes main.
