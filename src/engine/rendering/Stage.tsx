@@ -5,6 +5,7 @@ import {OrbitControls,Grid,ContactShadows,Environment,Lightformer} from '@react-
 import {useReplay} from '../../stores/replay';
 import {exhibits} from '../../content/exhibits';
 import {sample} from '../timeline/model';
+import {useInvestigation} from '../../experiences/aerodynamics/investigation';
 import {AeroScene} from '../../experiences/aerodynamics/AeroScene';
 import {PropulsionScene} from '../../experiences/propulsion/PropulsionScene';
 class SceneGuard extends Component<{children:ReactNode},{failed:boolean}>{
@@ -40,7 +41,7 @@ function Tunnel(){
 }
 function Invalidate(){
  const invalidate=useThree(s=>s.invalidate);
- useEffect(()=>useReplay.subscribe(()=>invalidate()),[invalidate]);
+ useEffect(()=>{const a=useReplay.subscribe((s,p)=>{if(s.time!==p.time||s.cameraRevision!==p.cameraRevision||s.visuals!==p.visuals||s.quality!==p.quality)invalidate()});const b=useInvestigation.subscribe(()=>invalidate());return()=>{a();b()}},[invalidate]);
  return null;
 }
 function WindTunnel(){

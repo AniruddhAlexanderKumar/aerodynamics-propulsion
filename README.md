@@ -41,3 +41,25 @@ Archived branches are maintained separately; this restructure only changes main.
 Aerodynamics contains six standalone conceptual investigations; atmospheric density is no longer a primary exhibit. The fictional, stationary exterior is sealed and is not a flight-ready or operational model. The supplied visual references informed the palette and presentation; their images and numerical CFD data are not incorporated. Dye tracks are artistic schematic paths. The pressure palette, near-wall velocity diagram, force arrows and downstream spirals are not computed flow, predictions or measurements. Scene units are solely for display. No aerodynamic design or testing capability is provided.
 
 The wind tunnel uses cached line segments, a dynamic point buffer, demand rendering, a one-frame procedural studio environment, and Standard/Economy quality. The original central timeline drives animation, looping inside the selected Aerodynamics investigation; Propulsion retains its existing sequence; the full replay controls are available under Timeline. The Propulsion scene is unchanged. Playwright records six screenshots under test-results/wind-tunnel and the workflow publishes browser evidence.
+
+
+### Contextual comparisons
+
+Aerodynamics has a separate illustration state per investigation. Change trace
+density or tracer pace, compare pressure teaching overlays and drag arrow
+categories, compare conceptual velocity-profile and detachment sketches, or
+isolate the outer flow from the illustrative wake. **Compare default** temporarily
+shows the reference illustration without discarding changes; **Reset experiment**
+returns only that exhibit to its default and rewinds its animation.
+
+These controls change artwork and animation, not real flow conditions. The
+sealed display sculpture has no physical scale; there are no aerodynamic
+coefficients, force values, or predictions of pressure, separation or wake.
+The generic physical relationships discussed in the references do not constitute
+a numerical aerodynamic solver for this vehicle. The profile comparison is an
+exaggerated diagram, not a computed boundary layer.
+
+Browser tests capture all six modified illustrations and use a short Chromium
+CDP/animation-frame profile for baseline and current revisions on the same CI
+runner. This is a main-thread/software-rendering observation, not a GPU benchmark
+or a guarantee of device performance.

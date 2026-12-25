@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -17,6 +19,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Profile previous revision on the same runner
+        run: |
+          git worktree add --detach /tmp/aerolab-before f14f962e035897f6aced8c8580c77a3c5b46cb5f
+          ln -s "$PWD/node_modules" /tmp/aerolab-before/node_modules
+          cp tests/browser/profile.spec.ts /tmp/aerolab-before/tests/browser/profile.spec.ts
+          cd /tmp/aerolab-before
+          npm run build
+          AERO_PROFILE_REVISION=baseline npm run test:browser -- --grep 'rendering profile'
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()

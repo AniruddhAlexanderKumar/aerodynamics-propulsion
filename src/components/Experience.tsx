@@ -6,6 +6,8 @@ import {useReplay} from '../stores/replay';
 import {sample} from '../engine/timeline/model';
 import {Clock} from '../engine/timeline/Clock';
 const Stage=lazy(()=>import('../engine/rendering/Stage').then(m=>({default:m.Stage})));
+import {InvestigationControls} from '../experiences/aerodynamics/InvestigationControls';
+import type {Mode} from '../experiences/aerodynamics/displayPaths';
 import {Controls} from './Controls';
 export function Experience({onHome,onSwitch}:{onHome:()=>void;onSwitch:(id:ExperienceId)=>void}){
  const experience=useReplay(s=>s.experience),chapters=exhibits[experience],index=useReplay(s=>sample(s.time,chapters.length).index),chapter=chapters[index];
@@ -23,7 +25,7 @@ export function Experience({onHome,onSwitch}:{onHome:()=>void;onSwitch:(id:Exper
  <div className="scene-bottom"><span>{aero?"Stationary display model · conceptual":"Conceptual · not a simulation"}</span>{s.visuals&&<span className={"legend "+(aero&&chapter.id==="pressure"?"pressure-key":"")}>{aero&&chapter.id==="pressure"?<><i/><span>Lower · relative pressure · Higher</span></>:chapter.legend}</span>}</div>
  {message&&<p role="status" className="fullscreen-message">{message}</p>}
  </section>
- <div className="tools"><div className="tools-row">
+ <div className="tools">{aero&&<InvestigationControls mode={chapter.id as Mode}/>}<div className="tools-row">
  <label>Exhibit <select aria-label="Exhibit" value={index} onChange={e=>s.chapter(Number(e.target.value))}>{chapters.map((c,i)=><option key={c.id} value={i}>{c.title}</option>)}</select></label>
  <label>Camera <select aria-label="Camera" value={s.camera} onChange={e=>s.setCamera(e.target.value as typeof s.camera)}><option value="overview">Overview</option><option value="side">Side</option><option value="detail">Detail</option></select></label>
  <button onClick={()=>s.setCamera(s.camera)}>Reset camera</button>{aero&&<label>Quality <select aria-label="Rendering quality" value={s.quality} onChange={e=>s.setQuality(e.target.value as typeof s.quality)}><option value="standard">Standard</option><option value="economy">Economy</option></select></label>}

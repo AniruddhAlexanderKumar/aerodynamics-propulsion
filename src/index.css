@@ -7,3 +7,17 @@
 /* Wind-tunnel workspace; propulsion keeps its original layout. */
 .wind-lab{background:#121a21}.wind-lab .topbar{padding:7px 18px;background:#11191f}.wind-lab .viewport{background:#121a21;min-height:330px}.wind-lab .scene-title{left:24px;top:20px}.wind-lab .scene-title p{font-size:10px;color:#91a3ad;letter-spacing:.16em}.wind-lab .scene-title h1{font-size:clamp(21px,2.2vw,30px);font-weight:460}.wind-lab .scene-bottom{font-size:11px;align-items:flex-end;color:#a9b7c0}.wind-lab .tools{background:#121b22}.wind-lab .tools-row{padding:9px 20px;gap:10px 16px}.wind-lab .tools-row label:first-child select{color:#e8f0f4;border-color:#65818e;min-width:175px}.wind-lab .annotation{grid-template-columns:1.15fr 1fr;padding:8px 20px 9px;font-size:12px;gap:24px}.wind-lab .annotation h2{display:none}.wind-lab .transport{padding:6px 20px;background:#10181e}.wind-lab .transport-row{justify-content:flex-start}.wind-lab .speed{margin-left:auto}.wind-lab .advanced-toggle{font-size:12px;color:#aabdc8;border:1px solid #35444f;padding:6px 10px}.wind-lab .pressure-key{display:flex;flex-direction:column;gap:5px;min-width:190px}.wind-lab .pressure-key i{display:block;height:7px;border-radius:2px;background:linear-gradient(90deg,#285c9c,#60bac1,#f2a35d)}.wind-lab .pressure-key span{font-size:10px;text-align:center}
 @media(max-width:650px){.wind-lab .topbar{padding:6px}.wind-lab .viewport{height:58dvh;min-height:330px}.wind-lab .scene-title{left:12px;top:10px}.wind-lab .tools-row{padding:8px;gap:8px}.wind-lab .tools-row label:first-child select{min-width:0}.wind-lab .annotation{grid-template-columns:1fr;gap:5px;padding:8px;}.wind-lab .transport{position:static;padding:8px}.wind-lab .pressure-key{min-width:130px}.wind-lab .scene-bottom{font-size:9px;left:12px;right:12px}}
+
+
+/* Contextual investigation controls stay outside the viewport. */
+.wind-lab .experiment-strip{padding:10px 20px 9px;border-bottom:1px solid #26343e;background:#141e26}
+.wind-lab .experiment-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wind-lab .experiment-field{display:flex;gap:8px;align-items:center;color:#b4c5cf;font-size:12px}
+.wind-lab .experiment-field select{border-color:#577584;color:#f1f6f8}
+.wind-lab .experiment-actions{display:flex;gap:6px;margin-left:auto}
+.wind-lab .experiment-actions button{border:1px solid #35444f;padding:6px 9px;font-size:12px;display:flex;align-items:center;gap:5px}
+.wind-lab .experiment-actions button[aria-pressed=true]{background:#294650;border-color:#79bdcf}
+.wind-lab .experiment-note{font-size:11px;color:#a7bac5;margin:7px 0 0;line-height:1.4}
+.wind-lab .scene-title{top:15px}
+.wind-lab .annotation{font-size:11px;padding:7px 20px}
+@media(max-width:650px){.wind-lab .experiment-strip{padding:8px}.wind-lab .experiment-row{gap:8px}.wind-lab .experiment-actions{margin-left:0;flex-wrap:wrap}.wind-lab .experiment-field{font-size:11px}.wind-lab .annotation{padding:8px}}
