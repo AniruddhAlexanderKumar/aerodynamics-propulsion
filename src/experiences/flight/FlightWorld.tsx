@@ -31,22 +31,22 @@ function Atmosphere(){
  vec2 p=vec2(atan(d.z,d.x)*.36,d.y*.78+rise*.012);
  float n=texture2D(noiseMap,p*vec2(.87,2.7)+vec2(.17,.12)).r;
  float n2=texture2D(noiseMap,p*vec2(1.8,4.8)+vec2(.34,.63)).r;
- float billow=smoothstep(.40,.64,n*.8+n2*.2);
+ float billow=smoothstep(.38,.78,n*.8+n2*.2);
  float layer=smoothstep(-.15,.035,d.y+rise*.018)*(1.-smoothstep(.18,.50,d.y+rise*.008));
- vec3 cloudColor=mix(vec3(.49,.59,.67),vec3(.88,.90,.87),smoothstep(.42,.68,n));
- col=mix(col,cloudColor,billow*layer*(1.-upper)*(.52+sky*.18));
+ vec3 cloudColor=mix(vec3(.58,.65,.70),vec3(.84,.86,.86),smoothstep(.42,.68,n));
+ col=mix(col,cloudColor,billow*layer*(1.-upper)*(.39+sky*.04));
  col=mix(col,vec3(.009,.018,.034),upper*.94);
  gl_FragColor=vec4(col,1.);}`}/></mesh>
 }
 function Ground(){
  const tex=useMemo(noiseMap,[]);useEffect(()=>()=>tex.dispose(),[tex]);
- const scene=useRef<Group>(null),ground=useRef<ShaderMaterial>(null),u=useMemo(()=>({fade:{value:1},noiseMap:{value:tex}}),[tex]);
- useFrame(()=>{const s=frame(),fade=1-clamp((s.rise-14)/8);u.fade.value=fade;if(scene.current){scene.current.visible=fade>.001;scene.current.children.forEach(c=>{if(c.type==='Mesh'&&(c as Mesh).material instanceof MeshBasicMaterial)((c as Mesh).material as MeshBasicMaterial).opacity=fade})}});
+ const scene=useRef<Group>(null),ground=useRef<ShaderMaterial>(null),u=useMemo(()=>({fade:{value:1},rise:{value:0},noiseMap:{value:tex}}),[tex]);
+ useFrame(()=>{const s=frame(),fade=1-clamp((s.rise-14)/8);u.fade.value=fade;u.rise.value=s.rise;if(scene.current){scene.current.visible=fade>.001;scene.current.children.forEach(c=>{if(c.type==='Mesh'&&(c as Mesh).material instanceof MeshBasicMaterial)((c as Mesh).material as MeshBasicMaterial).opacity=fade})}});
  return <group ref={scene}>
  <mesh position={[0,-3.6,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[150,150]}/><shaderMaterial ref={ground} transparent uniforms={u} depthWrite={false}
  vertexShader="varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
- fragmentShader={`varying vec2 p;uniform float fade;uniform sampler2D noiseMap;void main(){float d=length(p);float n=texture2D(noiseMap,p*.055).r;
- vec3 col=mix(vec3(.22,.26,.26),vec3(.36,.39,.36),n);
+ fragmentShader={`varying vec2 p;uniform float fade;uniform float rise;uniform sampler2D noiseMap;void main(){float d=length(p);float n=texture2D(noiseMap,p*.055).r;
+ vec3 col=mix(vec3(.25,.29,.28),vec3(.31,.35,.34),n);
  float deck=(1.-smoothstep(4.6,4.72,abs(p.x)))*(1.-smoothstep(7.8,7.92,abs(p.y)));
  vec3 concrete=vec3(.39,.44,.46)+(n-.5)*.075;
  float seam=step(.975,fract((p.x+.3)*.48))+step(.985,fract(p.y*.41));
@@ -54,12 +54,12 @@ function Ground(){
  float edge=(1.-smoothstep(.035,.075,abs(abs(p.x)-4.36)))*(1.-smoothstep(7.3,7.5,abs(p.y)));
  concrete=mix(concrete,vec3(.82,.79,.62),edge*.88);
  col=mix(col,concrete,deck);col*=1.-.44*exp(-dot(p*vec2(.8,1.3),p*vec2(.8,1.3)));
- col=mix(col,vec3(.51,.60,.65),smoothstep(12.,67.,d));gl_FragColor=vec4(col,fade*(1.-smoothstep(62.,74.,d)));}`}/></mesh>
+ col=mix(col,vec3(.51,.60,.65),smoothstep(12.,67.,d));col=mix(col,vec3(.55,.64,.69),smoothstep(3.,22.,rise)*.72);gl_FragColor=vec4(col,fade*(1.-smoothstep(62.,74.,d)));}`}/></mesh>
  {/* A low rectangular scenic exhibit base, not real launch infrastructure. */}
  <mesh position={[0,-3.39,0]}><boxGeometry args={[2.35,.40,2.35]}/><meshBasicMaterial color="#46565e" transparent/></mesh>
  <mesh position={[0,-3.175,0]}><boxGeometry args={[2.27,.035,2.27]}/><meshBasicMaterial color="#74838a" transparent/></mesh>
  {/* Distant geometric landscape silhouettes add scale, without operational details. */}
- {[-1,1].map((sign,i)=><mesh key={sign} position={[sign*(10+i*3),-2.88,-13-i*4]}><boxGeometry args={[5.5,1.4,2.8]}/><meshBasicMaterial color="#687a81" transparent/></mesh>)}
+ {[-1,1].map((sign,i)=><mesh key={sign} position={[sign*(15+i*3),-3.12,-17-i*4]}><boxGeometry args={[5.5,.95,2.8]}/><meshBasicMaterial color="#465a62" transparent/></mesh>)}
  </group>
 }
 function Earth(){

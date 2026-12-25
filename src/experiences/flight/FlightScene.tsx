@@ -34,7 +34,7 @@ function FilmCamera(){
  const {camera,size}=useThree(),controls=useRef<OrbitControlsImpl>(null),prev=useRef({targetY:0,scale:1});
  const preset=useFlight(s=>s.camera),version=useFlight(s=>s.cameraVersion);
  const delta=useMemo(()=>new Vector3(),[]);
- function storyboard(){const s=frame();return {targetY:s.rise-.70+1.45*Math.min(1,s.rise/10)-.45*s.upper,scale:1+(s.cameraScale-1)*.57}}
+ function storyboard(){const s=frame(),ease=(v:number)=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x)};const downstream=ease((s.time-23)/2)*(1-ease((s.time-30)/3));return {targetY:s.rise-.70+1.45*Math.min(1,s.rise/10)-.45*s.upper-1.75*downstream,scale:1+(s.cameraScale-1)*.57+.09*downstream}}
  useLayoutEffect(()=>{const s=storyboard(),fit=Math.max(1,.94/(size.width/size.height)),scale=s.scale*fit;
  const offsets={cinematic:[7.2,2.0,11.5],side:[0,.9,13],detail:[4,1,8]} as const;const [x,y,z]=offsets[preset];camera.position.set(x*scale,s.targetY+y*scale,z*scale);camera.lookAt(0,s.targetY,0);controls.current?.target.set(0,s.targetY,0);controls.current?.update();prev.current=s;
  },[camera,preset,version,size.width,size.height]);
