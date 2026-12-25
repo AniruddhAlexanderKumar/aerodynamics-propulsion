@@ -56,14 +56,14 @@ function Platform(){
 }
 function planetTexture(){
  const c=document.createElement('canvas');c.width=768;c.height=384;const ctx=c.getContext('2d')!,im=ctx.createImageData(c.width,c.height);
- for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const u=x/c.width,v=y/c.height,land=fractal(u*9+12,v*6+4),detail=fractal(u*29+5,v*18),cloud=Math.max(0,Math.min(1,(fractal(u*24+60,v*11+detail*2)-.48)*3.3)),coast=Math.max(0,Math.min(1,(land-.53)*18)),i=(y*c.width+x)*4;const r=22+coast*(30+detail*38),g=62+coast*(26+detail*31),b=102-coast*30;im.data[i]=r+(207-r)*cloud*.63;im.data[i+1]=g+(220-g)*cloud*.63;im.data[i+2]=b+(227-b)*cloud*.63;im.data[i+3]=255}
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const u=x/c.width,v=y/c.height,land=fractal(u*9+12,v*6+4),detail=fractal(u*29+5,v*18),cloud=Math.max(0,Math.min(1,(fractal(u*24+60,v*11+detail*2)-.48)*3.3)),coast=Math.max(0,Math.min(1,(land-.59)*18)),i=(y*c.width+x)*4;const r=22+coast*(30+detail*38),g=62+coast*(26+detail*31),b=102-coast*30;im.data[i]=r+(207-r)*cloud*.63;im.data[i+1]=g+(220-g)*cloud*.63;im.data[i+2]=b+(227-b)*cloud*.63;im.data[i+3]=255}
  ctx.putImageData(im,0,0);const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t;
 }
 function Planet(){
  const mesh=useRef<Mesh>(null),material=useRef<ShaderMaterial>(null);
  const texture=useMemo(planetTexture,[]);useEffect(()=>()=>texture.dispose(),[texture]);const uniforms=useMemo(()=>({alpha:{value:0},surface:{value:texture}}),[texture]);
  useFrame(()=>{const s=frame();if(mesh.current){mesh.current.visible=s.upper>.01;mesh.current.position.y=s.rise-29}if(material.current)material.current.uniforms.alpha.value=s.upper});
- return <mesh ref={mesh} position={[0,-29,-22]} visible={false}><sphereGeometry args={[27,48,32]}/><shaderMaterial ref={material} uniforms={uniforms} transparent depthWrite={false}
+ return <mesh ref={mesh} position={[0,-29,-22]} rotation={[-.86,-1.15,.14]} visible={false}><sphereGeometry args={[27,48,32]}/><shaderMaterial ref={material} uniforms={uniforms} transparent depthWrite={false}
  vertexShader={'varying vec3 vN; varying vec2 vUv; void main(){vN=normalize(normalMatrix*normal);vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'}
  fragmentShader={'varying vec3 vN; varying vec2 vUv; uniform float alpha; uniform sampler2D surface; void main(){vec3 n=normalize(vN);float light=max(0.,dot(n,normalize(vec3(-.6,.8,.35))));float rim=pow(1.-max(0.,n.z),4.);vec3 col=texture2D(surface,vUv).rgb*(.40+.72*light);col=mix(col,vec3(.21,.48,.65),rim*.65);gl_FragColor=vec4(sqrt(max(col,vec3(0.))),alpha);}'}/></mesh>;
 }
