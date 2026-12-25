@@ -112,3 +112,9 @@ combinations and validates the two schematic profile types.
 The CI profile now compares V4 (1ec9f2d0) to the current revision on the same
 runner, using the same existing fixture; GPU timings and physical GPU
 performance are not inferred from software-rendered frame cadence.
+
+A first visual review of the six V5 investigation screenshots found excessive
+darkening of the qualitative pressure palette, repeated livery markings, and
+traces crossing viewport labels. The follow-up uses a lighter overlay-specific
+studio finish, one marking per side, and opaque caption backgrounds for
+readability. The pressure legend remains qualitative.

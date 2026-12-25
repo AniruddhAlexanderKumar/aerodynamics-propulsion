@@ -20,9 +20,9 @@ function finishTexture(){
  ctx.fillStyle='#bcc7c9';ctx.fillRect(0,289,1024,2);
  ctx.strokeStyle='rgba(30,47,57,.19)';ctx.lineWidth=1;
  for(let x=0;x<1024;x+=128){ctx.beginPath();ctx.moveTo(x,181);ctx.lineTo(x,380);ctx.stroke();}
- for(const x of [48,304,560,816]){
-  ctx.save();ctx.translate(x,366);ctx.rotate(-Math.PI/2);
-  ctx.fillStyle='#293c45';ctx.font='bold 28px Arial';ctx.fillText('AEROLAB',0,0);
+ for(const x of [112,624]){
+  ctx.save();ctx.translate(x,348);ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#293c45';ctx.font='bold 22px Arial';ctx.fillText('AEROLAB',0,0);
   ctx.fillStyle='#4c6068';ctx.font='12px Arial';ctx.fillText('DISPLAY 05',0,18);
   ctx.fillStyle='#bb7641';ctx.fillRect(0,25,42,3);ctx.restore();
  }
@@ -34,7 +34,7 @@ const pressureColor=(y:number,style:string)=>{
 };
 export function Rocket({pressure=false,low=false,pressureStyle='nose'}:{pressure?:boolean;low?:boolean;pressureStyle?:string}){
  const texture=useMemo(finishTexture,[]);useEffect(()=>()=>texture.dispose(),[texture]);
- const matcap=useMemo(studioFinish,[]);useEffect(()=>()=>matcap.dispose(),[matcap]);
+ const matcap=useMemo(()=>studioFinish(pressure),[pressure]);useEffect(()=>()=>matcap.dispose(),[matcap]);
  const invalidate=useThree(s=>s.invalidate);
  const body=useMemo(()=>{const geo=new LatheGeometry(contour.map(p=>new Vector2(...p as [number,number])),low?48:80);geo.setAttribute('color',new Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));return geo},[low]);
  useEffect(()=>()=>body.dispose(),[body]);
@@ -46,7 +46,7 @@ export function Rocket({pressure=false,low=false,pressureStyle='nose'}:{pressure
  useEffect(()=>()=>fin.dispose(),[fin]);
  return <group rotation={[0,0,-Math.PI/2]}>
   <mesh geometry={body}>
-   {pressure?<meshMatcapMaterial key={`overlay-${pressureStyle}`} vertexColors matcap={matcap}/>:<meshMatcapMaterial key="finish" map={texture} matcap={matcap}/>}
+   {pressure?<meshMatcapMaterial key={`overlay-${pressureStyle}`} vertexColors matcap={matcap} toneMapped={false}/>:<meshMatcapMaterial key="finish" map={texture} matcap={matcap}/>}
   </mesh>
   {[-1.79,.98,-2.4].map(y=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.793,.009,4,low?32:56]}/><meshMatcapMaterial matcap={matcap} color={pressure?'#5b899e':'#48585d'}/></mesh>)}
   {[Math.PI/4,Math.PI*3/4,Math.PI*5/4,Math.PI*7/4].map(a=><group rotation={[0,a,0]} key={a}><mesh geometry={fin} position={[0,0,-.0375]}><meshMatcapMaterial matcap={matcap} color={pressure?'#4383a4':'#acbcc2'}/></mesh></group>)}
