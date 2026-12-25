@@ -161,3 +161,30 @@ uses an optional flight-only material finish, original painted cloud and
 planet textures, a shaded display platform and a soft symbolic transition
 light. The storyboard, time sampler, cue order, replay actions, and Propulsion
 module are unchanged. The planet is artistic, not a geographic texture.
+
+### V6 visual reconstruction
+
+The flight-only `FlightVehicle`, `FlightWorld`, and `FlightDiagrams`
+components replace the previous shared display mesh and layered scene art.
+The model is a sealed original fictional educational sculpture, not a real
+vehicle, operational engine, dimensional blueprint, or engineering model.
+Its ceramic/metal-inspired livery and material lighting are baked, artistic
+textures. The environment is original procedural artwork: a rectangular
+scenic display deck, painted sky, landscape silhouettes and an imaginary
+Earth-like planetary backdrop (not geographic imagery). No third-party models
+or textures are used. The amber transition light is symbolic, not exhaust or
+propulsion modelling. No new flight physics, engineering predictions, or
+operational launch infrastructure are represented.
+
+The flight clock, storyboard, educational equations and cue timestamps remain
+unchanged. A camera framing offset derived from the same screen time makes
+the motion apparent and reconstructs on seek. The explanatory diagrams
+differentiate the direction of relative airflow, qualitative pressure
+colours, resistance, near-wall velocity gradient, illustrative detachment,
+and downstream wake. These are authored diagrams only, not CFD.
+
+The atmosphere uses one background draw in place of several transparent
+cloud planes; the model uses cached geometry and baked material response.
+The CI workflow profiles the V5 commit with the identical Chromium fixture
+on the same runner before the V6 full browser suite. Recordings, screenshots,
+and regression results are uploaded as browser evidence.

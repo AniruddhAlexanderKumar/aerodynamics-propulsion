@@ -29,7 +29,7 @@ export function FlightExperience({onHome,onSwitch}:{onHome:()=>void;onSwitch:(id
  const c=cues[cue];
  return <main className="flight-lab" ref={root}><Clock/>
  <header className="topbar flight-header">
- <div className="flight-brand"><button className="wordmark" onClick={onHome}><ArrowLeft size={16}/> AEROLAB</button><span className="film-name">Flight study 001</span></div>
+ <div className="flight-brand"><button className="wordmark" onClick={onHome}><ArrowLeft size={16}/> AEROLAB</button><span className="film-name">Flight study / 001</span></div>
  <nav aria-label="Experiences"><button aria-current="page">Aerodynamics</button><button onClick={()=>onSwitch('propulsion')}>Propulsion</button></nav>
  <div className="flight-header-actions"><button aria-label="Camera and quality settings" aria-expanded={settings} title="View settings" onClick={()=>setSettings(v=>!v)}><Settings2 size={18}/></button></div></header>
  <section className="flight-viewport" aria-label="3D viewport">
@@ -38,7 +38,7 @@ export function FlightExperience({onHome,onSwitch}:{onHome:()=>void;onSwitch:(id
  </section>
  <aside className="flight-explanation" aria-label="Scientific annotation">
  <div className="flight-explanation-title"><h1>{chapters[stage].title}</h1><h2>{c.title}</h2></div>
- <div className="flight-description"><p>{c.text}</p><div className="flight-legend">{overlays&&c.id==='pressure'?<><i/>Lower · relative pressure · Higher</>:overlays&&c.id==='drag'?'Amber · resistance direction':overlays&&c.id==='boundary'?'Enlarged near-wall sketch':overlays&&c.id==='separation'?'Amber · conceptual detachment':overlays&&c.id==='wake'?'Amber · illustrative wake':overlays&&stage>0?'Cyan · illustrative relative airflow':'Fictional display · not a simulation'}</div></div>
+ <div className="flight-description"><p>{c.text}</p><div className="flight-legend">{overlays&&c.id==='pressure'?<><i/>Lower · qualitative pressure · Higher</>:overlays&&c.id==='drag'?'Amber arrow · resistance opposes motion':overlays&&c.id==='boundary'?'Amber wall · cyan arrows show increasing relative speed away from it':overlays&&c.id==='separation'?'Cyan · attached-flow illustration / amber · conceptual detachment':overlays&&c.id==='wake'?'Blue / cyan · illustrative downstream wake':overlays&&stage>0?'Cyan paths · nose to tail (illustrative relative airflow)':'Fictional display · not a simulation'}</div></div>
  <a href={c.source} target="_blank" rel="noreferrer">Learn more ↗</a></aside>
  <Transport/>
  </main>;

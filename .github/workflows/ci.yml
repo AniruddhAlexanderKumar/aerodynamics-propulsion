@@ -19,9 +19,17 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Profile V5 baseline on this runner
+        run: |
+          git worktree add --detach /tmp/aerolab-v5 392a43f533632537eed1137df051930b0c9e4d10
+          ln -s "$PWD/node_modules" /tmp/aerolab-v5/node_modules
+          cd /tmp/aerolab-v5
+          npm run build
+          AERO_PROFILE_REVISION=v5 npm run test:browser -- --grep 'rendering profile'
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-evidence
           path: test-results/
+

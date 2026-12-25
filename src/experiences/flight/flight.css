@@ -40,3 +40,16 @@
 .flight-buttons .flight-play:hover{background:#f0f7f8}
 @media(max-width:780px){.film-name{display:none}.flight-explanation{grid-template-columns:minmax(150px,190px) 1fr auto;gap:14px}.flight-explanation h2{font-size:18px}}
 @media(max-width:650px){.flight-lab{min-height:580px}.flight-lab .flight-header{height:48px;gap:5px;padding:0 9px}.flight-lab .wordmark{font-size:10px;gap:5px;letter-spacing:.1em}.flight-lab .flight-header nav{gap:8px}.flight-lab .flight-header nav button{font-size:11px}.flight-header-actions button{padding:5px}.flight-viewport{min-height:250px}.flight-settings{right:9px;top:8px}.flight-explanation{padding:12px;grid-template-columns:1fr auto;gap:5px 8px;min-height:0}.flight-explanation-title h1{font-size:9px}.flight-explanation h2{font-size:18px}.flight-description{grid-column:1/-1;grid-row:2}.flight-description p{font-size:12px}.flight-explanation a{grid-column:2;grid-row:1}.flight-legend{font-size:9px;margin-top:4px}.flight-transport{padding:7px 10px 10px}.flight-chapters{grid-template-columns:repeat(4,1fr)}.flight-chapters button{font-size:10px;white-space:normal;line-height:1.2}.flight-control-row{flex-direction:column-reverse;gap:5px;margin-top:4px}.flight-scrub{width:100%;gap:8px}.flight-buttons{justify-content:center;width:100%}}
+/* V6: a single exhibit caption, with qualitative keys kept out of the canvas. */
+.flight-lab .flight-header{background:#10171d;border-color:#263840}
+.flight-viewport{background:#152331}
+.flight-explanation{background:#131e26;border-color:#34464f;gap:22px;padding-block:14px}
+.flight-explanation-title{border-left:2px solid #75b6c5;padding-left:13px}
+.flight-explanation-title h1{color:#a5bac4}
+.flight-explanation h2{font-weight:600;font-size:21px}
+.flight-description p{font-size:13px;line-height:1.5}
+.flight-legend{color:#a3c5d2}
+.flight-legend i{width:82px;background:linear-gradient(90deg,#3274aa,#8da9ab,#f5b265)}
+.flight-transport{background:#10171d}
+.flight-buttons .flight-play{background:#b8e1e9;color:#102a32}
+@media(max-width:650px){.flight-explanation{gap:7px;padding:10px 12px}.flight-explanation-title{padding-left:8px}.flight-explanation h2{font-size:18px}.flight-description p{font-size:12px}.flight-legend{line-height:1.4;font-size:10px}.flight-chapters button{font-size:11px;min-height:32px}.flight-buttons button{min-height:39px}.flight-viewport{min-height:250px}}
