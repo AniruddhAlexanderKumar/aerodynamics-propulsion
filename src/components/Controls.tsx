@@ -5,7 +5,7 @@ import {useReplay} from '../stores/replay';
 import {exhibits} from '../content/exhibits';
 import {sample,duration,stamp,FPS} from '../engine/timeline/model';
 export function Controls(){
- const [expanded,setExpanded]=useState(false); const s=useReplay();const chapters=exhibits[s.experience],end=duration(chapters.length),index=sample(s.time,chapters.length).index;
+ const [expanded,setExpanded]=useState(false);const mode=useReplay(s=>s.experience);const snapshot=useReplay(s=>[s.playing,s.speed,(!expanded&&mode==='aerodynamics')?0:s.time].join('|'));const s=useReplay.getState();void snapshot;const chapters=exhibits[s.experience],end=duration(chapters.length),index=sample(s.time,chapters.length).index;
  const jump=(n:number)=>s.chapter(Math.max(0,Math.min(chapters.length-1,index+n)));
  const run=(rate:number)=>{s.rate(rate);s.play()};
  const aero=s.experience==='aerodynamics';
