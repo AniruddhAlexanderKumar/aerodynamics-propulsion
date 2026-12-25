@@ -6,7 +6,7 @@ test('both experiences render, every chapter and shared replay controls respond'
  await expect(page.getByRole('button',{name:/Aerodynamics Explore/})).toBeVisible();
  await expect(page.getByRole('button',{name:/Propulsion Explore/})).toBeVisible();
  await page.getByRole('button',{name:/Aerodynamics Explore/}).click();
- for(const [experience,count] of [['Aerodynamics',7],['Propulsion',11]] as const){
+ for(const [experience,count] of [['Aerodynamics',6],['Propulsion',11]] as const){
   if(experience==='Propulsion')await page.getByRole('navigation',{name:'Experiences'}).getByRole('button',{name:'propulsion'}).click();
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -14,6 +14,7 @@ test('both experiences render, every chapter and shared replay controls respond'
   await expect(select.locator('option')).toHaveCount(count);
   for(let i=0;i<count;i++){await select.selectOption(String(i));await expect(page.getByRole('heading',{level:1})).toHaveText(await select.locator('option:checked').textContent()||'');await expect(page.getByLabel('Scientific annotation')).toBeVisible();}
   await select.selectOption('0');
+  if(experience==='Aerodynamics') await page.getByRole('button',{name:'Timeline +'}).click();
   await page.getByRole('button',{name:'Next frame',exact:true}).click();
   await expect(page.getByLabel('Current time')).toHaveText('00:00.01');
   await page.getByRole('button',{name:'Previous frame',exact:true}).click();

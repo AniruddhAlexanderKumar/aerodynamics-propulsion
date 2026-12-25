@@ -1,35 +1,30 @@
 
-import {useMemo} from 'react';
-import {Line} from '@react-three/drei';
-import {Color, LatheGeometry, Vector2, Float32BufferAttribute} from 'three';
-import {Rocket,profile} from '../../engine/models/Rocket';
-import {Arrow,DotField,cyan,amber,white,type V} from '../../engine/rendering/primitives';
-import {cycle,seed} from '../../engine/timeline/model';
-function path(u:number,lane:number,a:number,detach=false):V {
- const x=4.1-8.2*u;
- const bulge=Math.exp(-Math.pow((x-.2)/1.8,4))*.86;
- const r=lane+bulge+(detach?Math.max(0,-x-1.3)*.56:0);
- return [x,r*Math.cos(a),r*Math.sin(a)];
+import {useMemo,useRef,useEffect} from 'react';
+import {useFrame} from '@react-three/fiber';
+import {BufferGeometry,Float32BufferAttribute,Color,BufferAttribute,DynamicDrawUsage} from 'three';
+import {Rocket} from '../../engine/models/Rocket';
+import {Arrow} from '../../engine/rendering/primitives';
+import {useReplay} from '../../stores/replay';
+import {sample} from '../../engine/timeline/model';
+import {exhibits} from '../../content/exhibits';
+import {traces,sampleTrace,type Mode,type Trace} from './displayPaths';
+function TraceField({mode,low}:{mode:Mode;low:boolean}){
+ const paths=useMemo(()=>traces(mode,low),[mode,low]);
+ const lineGeometry=useMemo(()=>{const positions:number[]=[],colors:number[]=[];for(const trace of paths){const c=new Color(trace.color);for(let i=1;i<trace.points.length;i++){positions.push(...trace.points[i-1],...trace.points[i]);colors.push(c.r,c.g,c.b,c.r,c.g,c.b)}}const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(positions,3));g.setAttribute('color',new Float32BufferAttribute(colors,3));return g},[paths]);
+ const count=paths.length*(low?5:9);
+ const geometry=useMemo(()=>{const g=new BufferGeometry();const attr=new BufferAttribute(new Float32Array(count*3),3).setUsage(DynamicDrawUsage);g.setAttribute('position',attr);const colors=new Float32Array(count*3);let i=0;for(const p of paths){const c=new Color(p.color).lerp(new Color('#e4f6fb'),.3);for(let j=0;j<(low?5:9);j++){colors.set([c.r,c.g,c.b],i*3);i++}}g.setAttribute('color',new BufferAttribute(colors,3));return g},[paths,count,low]);
+ const previous=useRef<number>(-1);
+ function update(t:number){let i=0;const attr=geometry.getAttribute('position') as BufferAttribute;const a=attr.array as Float32Array;for(const p of paths)for(let j=0;j<(low?5:9);j++){const xyz=sampleTrace(p,j/(low?5:9)+t*p.rate);a.set(xyz,i++*3)}attr.needsUpdate=true;}
+ useEffect(()=>{previous.current=-1;update(sample(useReplay.getState().time,exhibits.aerodynamics.length).local);return()=>{geometry.dispose();lineGeometry.dispose()}},[geometry,lineGeometry]);
+ useFrame(()=>{const t=sample(useReplay.getState().time,exhibits.aerodynamics.length).local;if(t!==previous.current){update(t);previous.current=t}});
+ return <><lineSegments geometry={lineGeometry}><lineBasicMaterial vertexColors transparent opacity={mode==='boundary'?.82:.5} depthWrite={false}/></lineSegments><points geometry={geometry} frustumCulled={false}><pointsMaterial vertexColors size={low?.047:.048} transparent opacity={.97} depthWrite={false}/></points></>;
 }
-function Streams({t,separation=false,boundary=false}:{t:number;separation?:boolean;boundary?:boolean}){
- const lanes=boundary?[.05,.15,.3,.55]:[.19,.65,1.15];
- const paths=lanes.flatMap((lane,i)=>Array.from({length:boundary?4:8},(_,j)=>({lane,a:j*Math.PI*2/(boundary?4:8),i,detach:separation&&i===0})));
- return <group>{paths.map((p,i)=><Line key={i} points={Array.from({length:65},(_,j)=>path(j/64,p.lane,p.a,p.detach))} color={p.detach?amber:cyan} transparent opacity={.32} lineWidth={1}/>)}
- <DotField positions={paths.flatMap(p=>Array.from({length:5},(_,j)=>path(cycle(j/5+t*(boundary?.04+p.i*.045:.12)),p.lane,p.a,p.detach)))} />
- </group>
-}
-function Pressure(){
- const geometry=useMemo(()=>{const g=new LatheGeometry(profile.map(([r,y])=>new Vector2(r+.025,y)),96);const a=g.attributes.position;const colors=[];for(let i=0;i<a.count;i++){const y=a.getY(i);const c=new Color('#376cae').lerp(new Color('#ffc16c'),Math.exp(-Math.pow((y-2.4)/.8,2)));colors.push(c.r,c.g,c.b)}g.setAttribute('color',new Float32BufferAttribute(colors,3));return g},[]);
- return <mesh geometry={geometry} rotation={[0,0,-Math.PI/2]}><meshStandardMaterial vertexColors roughness={.58} transparent opacity={.86}/></mesh>;
-}
-export function AeroScene({id,t,phase,visuals}:{id:string;t:number;phase:number;visuals:boolean}){
- return <><Rocket/>{visuals&&<group>
- {id==='airflow'&&<Streams t={t}/>}
- {id==='pressure'&&<Pressure/>}
- {id==='drag'&&<><Arrow from={[0,1.4,0]} to={[3.5,1.4,0]} color={white}/><Arrow from={[0,-1.4,0]} to={[-3.5,-1.4,0]} color={amber}/></>}
- {id==='boundary'&&<Streams t={t} boundary/>}
- {id==='separation'&&<Streams t={t} separation/>}
- {id==='wake'&&<><Streams t={t}/><DotField color={amber} positions={Array.from({length:230},(_,i)=>{const u=cycle(seed(i)+t*.15),a=seed(i+300)*Math.PI*2+t*.8;const r=(.15+.95*u)*seed(i+701);return [-2.3-2.25*u,Math.cos(a)*r,Math.sin(a)*r]})}/></>}
- {id==='density'&&<DotField positions={Array.from({length:Math.round(440-370*phase)},(_,i)=>{const x=4.1-8.2*cycle(seed(i)+t*.075);const a=seed(i+777)*Math.PI*2;const r=.95+seed(i+202)*1.75;return [x,r*Math.sin(a),r*Math.cos(a)]})} size={.055}/>}
- </group>}</>;
+function BoundaryPanel(){return <group><mesh position={[-.55,.91,.7]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[3.4,.45]}/><meshBasicMaterial color="#627581" transparent opacity={.3} side={2} depthWrite={false}/></mesh>{Array.from({length:6},(_,i)=><Arrow key={i} from={[1.5,.99+i*.13,.7]} to={[1.36-i*.11,.99+i*.13,.7]} color={i<2?'#e0a56b':'#72d3e6'}/>)}</group>}
+export function AeroScene({id,visuals,low=false}:{id:string;visuals:boolean;low?:boolean}){
+ const mode=id as Mode;
+ return <><Rocket pressure={visuals&&mode==='pressure'} low={low}/>{visuals&&<>
+ {['airflow','boundary','separation','wake'].includes(mode)&&<TraceField key={mode+low} mode={mode} low={low}/>}
+ {mode==='drag'&&<><Arrow from={[5.1,1.75,0]} to={[2.6,1.75,0]} color="#7bd6e5"/><Arrow from={[.6,1.75,0]} to={[-2.5,1.75,0]} color="#edb275"/><Arrow from={[.8,-1.67,.5]} to={[-.25,-1.67,.5]} color="#edb275"/><Arrow from={[-.45,-1.67,.5]} to={[-1.5,-1.67,.5]} color="#edb275"/></>}
+ {mode==='boundary'&&<BoundaryPanel/>}
+ </>}</>;
 }

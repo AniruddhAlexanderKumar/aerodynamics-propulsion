@@ -35,3 +35,9 @@ All mesh geometry, material swatches and graphics are generated procedurally in 
 Run `npm run typecheck`, `npm test`, `npm run build`, `npx playwright install --with-deps chromium`, then `npm run test:browser`. Browser tests use Chromium with software WebGL, exercise each exhibit, seek, frame-step, reverse, play, navigation, camera controls, toggles, fullscreen and narrow viewport layout. See the GitHub Actions run for actual results; do not treat this checklist as evidence of passed tests.
 
 Archived branches are maintained separately; this restructure only changes main.
+
+## Aerodynamics wind tunnel reconstruction
+
+Aerodynamics contains six standalone conceptual investigations; atmospheric density is no longer a primary exhibit. The fictional, stationary exterior is sealed and is not a flight-ready or operational model. The supplied visual references informed the palette and presentation; their images and numerical CFD data are not incorporated. Dye tracks are artistic schematic paths. The pressure palette, near-wall velocity diagram, force arrows and downstream spirals are not computed flow, predictions or measurements. Scene units are solely for display. No aerodynamic design or testing capability is provided.
+
+The wind tunnel uses cached line segments, a dynamic point buffer, demand rendering, a one-frame procedural studio environment, and Standard/Economy quality. The original central timeline drives animation; the full replay controls are available under Timeline. The Propulsion scene is unchanged. Playwright records six screenshots under test-results/wind-tunnel and the workflow publishes browser evidence.
