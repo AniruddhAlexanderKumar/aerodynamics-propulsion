@@ -64,3 +64,7 @@
 /* Keep labels legible over moving trace artwork. */
 .wind-lab .scene-title{background:#171e23;padding:4px 9px 5px;margin:-4px -9px}
 .wind-lab .scene-bottom>span{background:#171e23;padding:3px 5px;margin:-3px -5px}
+/* Selection art for the cinematic film; Propulsion is untouched. */
+.flight-choice-art{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(155deg,#26394a,#162632 75%)}
+.flight-choice-art .capsule{width:48%;height:30px;transform:rotate(-90deg);background:#c7d3d7}
+.flight-choice-orbit{position:absolute;width:75%;height:70%;border-bottom:1px solid #688b9f;border-radius:50%;transform:translateY(20%)}

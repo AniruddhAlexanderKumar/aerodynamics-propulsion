@@ -1,67 +1,39 @@
-
 import {test,expect} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
-test('wind tunnel visual evidence, modes, quality and compact controls',async({page})=>{
+test('flight chapters, scientific cues and visual evidence reconstruct on seek',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
- await page.setViewportSize({width:1000,height:640});await page.goto('/');await page.getByRole('button',{name:/Aerodynamics Explore/}).click();
- await expect(page.locator('canvas')).toBeVisible();await expect(page.getByLabel('Timeline',{exact:true})).toHaveCount(0);
- mkdirSync('test-results/wind-tunnel',{recursive:true});
+ await page.setViewportSize({width:1000,height:760});await page.goto('/');await page.getByRole('button',{name:/Aerodynamics Explore/}).click();
+ const canvas=page.locator('canvas'),timeline=page.getByLabel('Flight timeline');
+ await expect(canvas).toBeVisible();await expect(page.getByRole('heading',{level:1})).toHaveText('Pre-launch');await expect(page.getByRole('button',{name:'Launch',exact:true})).toBeVisible();
+ mkdirSync('test-results/flight',{recursive:true});
+ const cases=[[0,'Before liftoff'],[8,'Relative motion'],[13,'Airflow'],[16,'Pressure distribution'],[19,'Aerodynamic drag'],[23,'Boundary layer'],[26,'Flow separation'],[29,'Wake formation'],[39,'A thinner atmosphere']] as const;
  let prior:Buffer|undefined;
- for(let i=0;i<6;i++){await page.getByLabel('Exhibit',{exact:true}).selectOption(String(i));await page.waitForTimeout(350);await expect(page.getByRole('alert')).toHaveCount(0);const shot=await page.screenshot({type:'jpeg',quality:42,path:'test-results/wind-tunnel/mode-'+i+'.jpg'});expect(shot.length).toBeGreaterThan(4000);const canvasShot=await page.locator('canvas').screenshot({type:'jpeg',quality:40});if(prior)expect(canvasShot.equals(prior)).toBe(false);prior=canvasShot;console.log('AEROLAB_VISUAL_'+i+':'+shot.toString('base64'));}
- await page.getByLabel('Rendering quality').selectOption('economy');await page.getByLabel('Visualisation',{exact:true}).uncheck();await page.getByLabel('Visualisation',{exact:true}).check();
- await page.getByLabel('Exhibit',{exact:true}).selectOption('0');await page.getByRole('button',{name:'Play',exact:true}).click();await page.waitForTimeout(300);await page.getByRole('button',{name:'Pause'}).click();
- await page.setViewportSize({width:390,height:844});await expect(page.getByLabel('Exhibit',{exact:true})).toBeVisible();await expect(page.getByLabel('Rendering quality')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);await expect(page.getByRole('alert')).toHaveCount(0);expect(errors).toEqual([]);
-});
-
-
-test('each investigation changes its rendered illustration and restores the reference',async({page})=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
- await page.setViewportSize({width:1000,height:720});await page.goto('/');await page.getByRole('button',{name:/Aerodynamics Explore/}).click();await expect(page.locator('canvas')).toBeVisible();
- mkdirSync('test-results/investigations',{recursive:true});
- const cases=[['Trace density','dense','standard'],['Pressure illustration','recovery','nose'],['Force illustration','contributions','resultant'],['Velocity profile','turbulent','laminar'],['Flow illustration','separated','attached'],['Wake illustration','outer','disturbed']];
  for(let i=0;i<cases.length;i++){
-  const [label,variant,original]=cases[i];
-  await page.getByLabel('Exhibit',{exact:true}).selectOption(String(i));await expect(page.getByLabel(label,{exact:true})).toHaveValue(original);
-  await page.waitForTimeout(200);const before=await page.locator('canvas').screenshot();
-  await page.getByLabel(label,{exact:true}).selectOption(variant);await page.waitForTimeout(300);
-  const after=await page.locator('canvas').screenshot();expect(after.equals(before)).toBe(false);
-  const shot=await page.screenshot({type:'jpeg',quality:45,path:'test-results/investigations/variant-'+i+'.jpg'});console.log('AERO_VARIANT_'+i+':'+shot.toString('base64'));
-  await page.getByRole('button',{name:'Compare default'}).click();await expect(page.getByLabel(label,{exact:true})).toHaveValue(original);
-  await page.getByRole('button',{name:'Return to my settings'}).click();await expect(page.getByLabel(label,{exact:true})).toHaveValue(variant);
-  await page.getByRole('button',{name:'Reset experiment'}).click();await expect(page.getByLabel(label,{exact:true})).toHaveValue(original);
+  const [at,title]=cases[i];await timeline.fill(String(at));await expect(page.getByRole('heading',{level:2,name:title,exact:true})).toBeVisible();await page.waitForTimeout(350);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  const image=await canvas.screenshot();if(prior)expect(image.equals(prior)).toBe(false);prior=image;
+  const shot=await page.screenshot({type:'jpeg',quality:55,path:'test-results/flight/cue-'+i+'.jpg'});console.log('FLIGHT_CUE_'+i+':'+shot.toString('base64'));
  }
- await page.getByLabel('Exhibit',{exact:true}).selectOption('0');await page.getByLabel('Tracer speed').selectOption('fast');await expect(page.getByLabel('Tracer speed')).toHaveValue('fast');
- await page.getByRole('button',{name:'Play',exact:true}).click();await page.waitForTimeout(200);await page.getByRole('button',{name:'Pause',exact:true}).click();
- await page.setViewportSize({width:390,height:844});await expect(page.getByLabel('Tracer speed')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
- expect(errors).toEqual([]);
+ await timeline.fill('0');await expect(page.getByRole('heading',{level:1})).toHaveText('Pre-launch');await page.waitForTimeout(350);
+ const rewind=await page.screenshot({type:'jpeg',quality:55,path:'test-results/flight/rewound.jpg'});console.log('FLIGHT_REWOUND:'+rewind.toString('base64'));
+ await page.getByRole('button',{name:'Launch',exact:true}).click();await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();await expect.poll(async()=>Number(await timeline.inputValue())).toBeGreaterThan(.3);
+ await page.getByRole('button',{name:'Pause',exact:true}).click();const paused=await timeline.inputValue();await page.waitForTimeout(250);expect(await timeline.inputValue()).toBe(paused);
+ await page.getByRole('button',{name:'Play',exact:true}).click();await expect.poll(async()=>Number(await timeline.inputValue())).toBeGreaterThan(Number(paused));await page.getByRole('button',{name:'Pause',exact:true}).click();
+ await page.getByLabel('Flight chapters').getByRole('button',{name:/Atmospheric ascent/}).click();await expect(timeline).toHaveValue('12');await page.getByRole('button',{name:'Aerodynamic overlays'}).click();await expect(page.getByRole('button',{name:'Aerodynamic overlays'})).toHaveAttribute('aria-pressed','false');
+ await page.getByRole('button',{name:'Camera and quality settings'}).click();await page.getByLabel('Camera',{exact:true}).selectOption('side');await page.getByLabel('Camera',{exact:true}).selectOption('detail');await page.getByRole('button',{name:'Reset camera'}).click();await page.getByLabel('Rendering quality').selectOption('economy');
+ const box=await canvas.boundingBox();if(!box)throw Error('Missing canvas');await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+50,box.y+box.height/2+30,{steps:4});await page.mouse.up();await page.mouse.wheel(0,-60);
+ await page.getByRole('button',{name:'Restart',exact:true}).click();await expect(timeline).toHaveValue('0');
+ await page.setViewportSize({width:390,height:844});await expect(timeline).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);await page.screenshot({path:'test-results/flight/mobile.png'});
+ await page.getByRole('navigation',{name:'Experiences'}).getByRole('button',{name:'propulsion'}).click();await expect(page.locator('canvas')).toBeVisible();await expect(page.getByLabel('Exhibit',{exact:true}).locator('option')).toHaveCount(11);expect(errors).toEqual([]);
 });
-
-test('classroom comparison is independent and streamline layers can be inspected',async({page})=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.setViewportSize({width:1000,height:720});await page.goto('/');await page.getByRole('button',{name:/Aerodynamics Explore/}).click();await expect(page.locator('canvas')).toBeVisible();
- await page.getByLabel('Streamlines',{exact:true}).uncheck();await expect(page.getByLabel('Streamlines',{exact:true})).not.toBeChecked();
- await page.getByLabel('Tracers',{exact:true}).uncheck();await expect(page.getByLabel('Tracers',{exact:true})).not.toBeChecked();
-await page.getByRole('button',{name:'Reset experiment'}).click();await expect(page.getByLabel('Streamlines',{exact:true})).toBeChecked();await expect(page.getByLabel('Tracers',{exact:true})).toBeChecked();
- for(const mode of ['1','2']){
-  await page.getByLabel('Exhibit',{exact:true}).selectOption(mode);
-  await expect(page.getByLabel('Relative dynamic pressure')).toContainText('1.00×');
-  await page.getByLabel('Relative motion').selectOption('double');await expect(page.getByLabel('Relative dynamic pressure')).toContainText('4.00×');
-  await page.getByLabel('Relative density').selectOption('half');await expect(page.getByLabel('Relative dynamic pressure')).toContainText('2.00×');
-  await expect(page.getByLabel('Classroom relationship example')).toContainText('Independent of the 3D model');
-  const shot=await page.screenshot({type:'jpeg',quality:45,path:'test-results/investigations/classroom-'+mode+'.jpg'});console.log('AERO_CLASSROOM_'+mode+':'+shot.toString('base64'));
-  await page.getByRole('button',{name:'Compare default'}).click();await expect(page.getByLabel('Relative dynamic pressure')).toContainText('1.00×');
-  await page.getByRole('button',{name:'Return to my settings'}).click();await expect(page.getByLabel('Relative dynamic pressure')).toContainText('2.00×');
- }
- expect(errors).toEqual([]);
-});
-
-test('opt-in renderer counters respond to quality and draw layers',async({page})=>{
- await page.setViewportSize({width:1000,height:720});await page.goto('/?renderProfile=1');await page.getByRole('button',{name:/Aerodynamics Explore/}).click();
- const canvas=page.locator('canvas');await expect(canvas).toBeVisible();await page.getByRole('button',{name:'Play',exact:true}).click();
- await expect.poll(async()=>canvas.getAttribute('data-render-stats')).not.toBeNull();
- await page.waitForTimeout(600);const standard=JSON.parse((await canvas.getAttribute('data-render-stats'))!);
- await page.getByLabel('Rendering quality').selectOption('economy');await page.waitForTimeout(600);const economy=JSON.parse((await canvas.getAttribute('data-render-stats'))!);
- console.log('AERO_RENDER_COUNTERS '+JSON.stringify({standard,economy}));
- expect(standard.calls).toBeGreaterThan(0);expect(economy.points).toBeLessThan(standard.points);
- await page.getByRole('button',{name:'Pause'}).click();
+test.use({video:'on'});
+test('records the uninterrupted complete film from Launch to replay',async({page})=>{
+ test.setTimeout(150000);
+ await page.setViewportSize({width:1000,height:760});await page.goto('/');await page.getByRole('button',{name:/Aerodynamics Explore/}).click();await expect(page.locator('canvas')).toBeVisible();
+ await page.getByRole('button',{name:'Launch',exact:true}).click();
+ await expect(page.getByRole('heading',{level:1,name:'Liftoff'})).toBeVisible({timeout:45000});
+ await expect(page.getByRole('heading',{level:1,name:'Atmospheric ascent'})).toBeVisible({timeout:65000});
+ await expect(page.getByRole('heading',{level:1,name:'Upper atmosphere'})).toBeVisible({timeout:90000});
+ await expect(page.getByRole('button',{name:'Play',exact:true})).toBeVisible({timeout:30000});
+ await expect(page.getByLabel('Flight timeline')).toHaveValue('40');await expect(page.getByRole('alert')).toHaveCount(0);
 });

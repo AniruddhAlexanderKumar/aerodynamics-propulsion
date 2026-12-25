@@ -118,3 +118,35 @@ darkening of the qualitative pressure palette, repeated livery markings, and
 traces crossing viewport labels. The follow-up uses a lighter overlay-specific
 studio finish, one marking per side, and opaque caption backgrounds for
 readability. The pressure legend remains qualitative.
+
+
+## Flight Study 001 (chronological replacement for the wind tunnel)
+
+Aerodynamics now opens a single, fictional 40-second film. Its four chapters
+are pre-launch, liftoff, atmospheric ascent and upper atmosphere. The six
+explanations appear in chronological cues within the same sequence. Propulsion
+retains the original module and replay store. The legacy wind-tunnel source
+and unit tests remain for reference but are not exposed as a primary experience.
+
+`src/experiences/flight/story.ts` is a pure, deterministic storyboard sampler.
+Time is **screen time**, not mission time. Rise, camera scale, backdrop and
+illustration fades use unitless art keys; nothing is a prediction or real
+vehicle dimension. The scenic plinth and abstract amber transition light are
+fictional visual props, not launch infrastructure or propulsion modelling.
+The artwork includes a stylized atmospheric gradient, painted cloud textures
+and a symbolic planet horizon (no external assets or geographic data).
+The stage uses demand rendering, cached geometry, and a dynamic tracer buffer;
+the timeline is independent from the existing Propulsion replay store.
+Camera tracking follows the authored scene shift while preserving manual orbit.
+Seek reconstructs each cue and the scene state directly from the selected time.
+
+The scientific references in the contextual bar are NASA Glenn educational
+resources. The dynamic-pressure relationship is discussed qualitatively.
+The pressure overlay, resistance arrow, near-wall diagram, detachment and wake
+are educational illustrations, not measurements, CFD or operational guidance.
+
+Run `npm run typecheck`, `npm test`, `npm run build` and
+`npm run test:browser`. The Actions artifact contains cue screenshots,
+a rewind screenshot, a mobile screenshot and a browser-recorded WebM of
+the uninterrupted film. The original wind-tunnel performance numbers above
+are historical; this is a different scene and cannot be compared directly.
