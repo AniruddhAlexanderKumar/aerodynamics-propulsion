@@ -17,7 +17,7 @@ class SceneGuard extends Component<{children:ReactNode},{failed:boolean}>{
 function Camera({aero=false}:{aero?:boolean}){
  const preset=useReplay(s=>s.camera),rev=useReplay(s=>s.cameraRevision);
  const {camera,size}=useThree();const fit=aero?Math.max(1,1.45/(size.width/size.height)):1;
- useEffect(()=>{const positions=aero?{overview:[-2.2,1.45,6.7],side:[0,0,7.3],detail:[2,1.2,5.5]} as const:{overview:[6,3.5,9.6],side:[0,0,11.5],detail:[3,2,6.8]} as const;const [x,y,z]=positions[preset];camera.position.set(x*fit,y*fit,z*fit);camera.lookAt(0,0,0);camera.updateProjectionMatrix()},[camera,preset,rev,aero,fit]);
+ useEffect(()=>{const positions=aero?{overview:[-2.3,1.6,7.3],side:[0,0,8.0],detail:[2,1.2,5.5]} as const:{overview:[6,3.5,9.6],side:[0,0,11.5],detail:[3,2,6.8]} as const;const [x,y,z]=positions[preset];camera.position.set(x*fit,y*fit,z*fit);camera.lookAt(0,0,0);camera.updateProjectionMatrix()},[camera,preset,rev,aero,fit]);
  return <OrbitControls key={rev} makeDefault enablePan enableDamping={aero} dampingFactor={.10} minDistance={aero?2.5:4} maxDistance={24}/>;
 }
 function Exhibit(){
@@ -66,7 +66,7 @@ function RenderDiagnostics(){
 }
 function WindTunnel(){
  const quality=useReplay(s=>s.quality),low=quality==='economy';
- return <SceneGuard><Canvas aria-label="Interactive 3D exhibit" dpr={low?.8:[1,1.25]} frameloop="demand" camera={{position:[-2.2,1.45,6.7],fov:37,near:.1,far:65}} gl={{antialias:!low,alpha:false,preserveDrawingBuffer:false}} fallback={<div role="alert" className="scene-error">WebGL is required for the 3D exhibit.</div>}>
+ return <SceneGuard><Canvas aria-label="Interactive 3D exhibit" dpr={low?.8:[1,1.25]} frameloop="demand" camera={{position:[-2.3,1.6,7.3],fov:37,near:.1,far:65}} gl={{antialias:!low,alpha:false,preserveDrawingBuffer:false}} fallback={<div role="alert" className="scene-error">WebGL is required for the 3D exhibit.</div>}>
  <color attach="background" args={['#171e23']}/><fog attach="fog" args={['#171e23',19,40]}/>
  <ambientLight intensity={.4}/><hemisphereLight args={['#c5dbe9','#34404b',1.35]}/>
  <directionalLight position={[2,5,5]} intensity={2.5} color="#f3f5f2"/><directionalLight position={[-5,1,-4]} intensity={2.2} color="#91c9ed"/>

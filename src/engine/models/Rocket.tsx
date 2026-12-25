@@ -1,4 +1,5 @@
 import {useEffect,useLayoutEffect,useMemo} from 'react';
+import {useThree} from '@react-three/fiber';
 import {CanvasTexture,Color,Float32BufferAttribute,LatheGeometry,Vector2,Shape,ExtrudeGeometry,SRGBColorSpace,RepeatWrapping} from 'three';
 
 /** A sealed fictional museum display. Coordinates are only artistic scene units.
@@ -31,17 +32,18 @@ const pressureColor=(y:number,style:string)=>{
 };
 export function Rocket({pressure=false,low=false,pressureStyle='nose'}:{pressure?:boolean;low?:boolean;pressureStyle?:string}){
  const texture=useMemo(finishTexture,[]);useEffect(()=>()=>texture.dispose(),[texture]);
- const body=useMemo(()=>new LatheGeometry(contour.map(p=>new Vector2(...p as [number,number])),low?48:80),[low]);
+ const invalidate=useThree(s=>s.invalidate);
+ const body=useMemo(()=>{const geo=new LatheGeometry(contour.map(p=>new Vector2(...p as [number,number])),low?48:80);geo.setAttribute('color',new Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));return geo},[low]);
  useEffect(()=>()=>body.dispose(),[body]);
- useLayoutEffect(()=>{if(!pressure)return;const positions=body.attributes.position,colors=new Float32Array(positions.count*3);
+ useLayoutEffect(()=>{if(!pressure)return;const positions=body.attributes.position,attribute=body.attributes.color,colors=attribute.array as Float32Array;
   for(let i=0;i<positions.count;i++){const c=pressureColor(positions.getY(i),pressureStyle);colors.set([c.r,c.g,c.b],i*3)}
-  body.setAttribute('color',new Float32BufferAttribute(colors,3));
- },[body,pressure,pressureStyle]);
+  attribute.needsUpdate=true;invalidate();
+ },[body,pressure,pressureStyle,invalidate]);
  const fin=useMemo(()=>{const s=new Shape();s.moveTo(.73,-1.38);s.lineTo(1.46,-2.04);s.lineTo(1.49,-2.68);s.lineTo(.64,-2.77);s.closePath();return new ExtrudeGeometry(s,{depth:.075,bevelEnabled:true,bevelSize:.045,bevelThickness:.035,bevelSegments:2,steps:1})},[]);
  useEffect(()=>()=>fin.dispose(),[fin]);
  return <group rotation={[0,0,-Math.PI/2]}>
   <mesh geometry={body}>
-   {pressure?<meshStandardMaterial key="overlay" vertexColors metalness={.04} roughness={.7}/>:<meshStandardMaterial key="finish" map={texture} color="#f3f2ed" metalness={.38} roughness={.34} envMapIntensity={.85}/>}
+   {pressure?<meshStandardMaterial key={`overlay-${pressureStyle}`} vertexColors metalness={.04} roughness={.7}/>:<meshStandardMaterial key="finish" map={texture} color="#f3f2ed" metalness={.38} roughness={.34} envMapIntensity={.85}/>}
   </mesh>
   {[-1.79,.98,-2.4].map(y=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.793,.009,4,low?32:56]}/><meshStandardMaterial color={pressure?'#5b899e':'#48585d'} roughness={.64} metalness={.4}/></mesh>)}
   {[Math.PI/4,Math.PI*3/4,Math.PI*5/4,Math.PI*7/4].map(a=><group rotation={[0,a,0]} key={a}><mesh geometry={fin} position={[0,0,-.0375]}><meshStandardMaterial color={pressure?'#4383a4':'#8a9ca2'} metalness={.44} roughness={.34}/></mesh></group>)}

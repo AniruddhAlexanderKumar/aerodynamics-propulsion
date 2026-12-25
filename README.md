@@ -87,7 +87,7 @@ Sources:
 - OpenStax University Physics, 14.6 Bernoulli's Equation: https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation
 - NASA Glenn, Boundary Layer: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/boundary-layer/
 
-The browser profiling workflow compares the same 1.5-second CDP/RAF test on
+The browser profiling workflow compares the same 1.5-second CDP/RAF test (three active samples, reporting medians) on
 the previous ab9150f revision and the current revision on the same runner.
 An opt-in `?renderProfile=1` diagnostics view reports Three.js draw calls,
 triangles, lines, points, geometries and textures; these are renderer counters,
