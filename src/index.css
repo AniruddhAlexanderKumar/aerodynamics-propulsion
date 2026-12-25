@@ -21,3 +21,31 @@
 .wind-lab .scene-title{top:15px}
 .wind-lab .annotation{font-size:11px;padding:7px 20px}
 @media(max-width:650px){.wind-lab .experiment-strip{padding:8px}.wind-lab .experiment-row{gap:8px}.wind-lab .experiment-actions{margin-left:0;flex-wrap:wrap}.wind-lab .experiment-field{font-size:11px}.wind-lab .annotation{padding:8px}}
+
+/* V4: inspection toolbar is above the viewport; all context below it. */
+.wind-lab{background:#171e23}
+.wind-lab .topbar{background:#12181c;border-color:#2b363b}
+.wind-lab .aero-toolbar{background:#182126;border-bottom:1px solid #2f3b40;flex:none}
+.wind-lab .aero-toolbar .tools-row{padding:6px 18px;gap:8px 15px}
+.wind-lab .aero-toolbar select{background:#202b30;border-color:#3a4a51;padding:4px 8px}
+.wind-lab .viewport{background:#171e23;min-height:300px}
+.wind-lab .scene-title{left:22px;top:17px}
+.wind-lab .scene-title p{letter-spacing:.12em}
+.wind-lab .scene-title h1{font-weight:500;font-size:clamp(23px,2.5vw,34px)}
+.wind-lab .scene-bottom{font-size:10px}
+.wind-lab .tools{background:#151e22}
+.wind-lab .experiment-strip{background:#172127;padding:8px 18px 6px}
+.wind-lab .experiment-row{gap:8px 12px}
+.wind-lab .experiment-field select{padding:5px 8px;background:#1c282e}
+.wind-lab .experiment-check{display:flex;align-items:center;gap:5px;color:#bfd0d4;font-size:12px}
+.wind-lab .experiment-check input{accent-color:#86c8d5}
+.wind-lab .experiment-note{margin:5px 0 0;font-size:11px}
+.wind-lab .principle-row{display:flex;flex-wrap:wrap;gap:9px 14px;align-items:center;border-top:1px solid #2d3c42;margin-top:8px;padding:7px 0 0;font-size:11px;color:#aebfc4}
+.wind-lab .principle-label{font-size:12px;color:#e2e9e8;font-weight:550}
+.wind-lab .principle-label small{display:block;font-size:10px;color:#91a6ad;font-weight:400}
+.wind-lab .principle-row output{color:#b8ccd0;font-variant-numeric:tabular-nums}
+.wind-lab .principle-row output strong{font-size:19px;color:#e2cf9d;font-weight:560;margin-right:4px}
+.wind-lab .annotation{gap:16px;padding:6px 18px;font-size:11px;line-height:1.35;border-top:0}
+.wind-lab .annotation p{margin:0 0 2px}
+.wind-lab .transport{background:#141d21;padding:5px 18px}
+@media(max-width:650px){.wind-lab .aero-toolbar .tools-row{padding:7px 9px;gap:6px 10px}.wind-lab .viewport{height:52dvh;min-height:300px}.wind-lab .scene-title{left:12px;top:10px}.wind-lab .experiment-strip,.wind-lab .annotation,.wind-lab .transport{padding:7px 9px}.wind-lab .principle-row{gap:8px}.wind-lab .experiment-actions{margin-left:0}}

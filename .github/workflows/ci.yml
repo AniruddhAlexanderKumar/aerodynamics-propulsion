@@ -21,7 +21,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Profile previous revision on the same runner
         run: |
-          git worktree add --detach /tmp/aerolab-before f14f962e035897f6aced8c8580c77a3c5b46cb5f
+          git worktree add --detach /tmp/aerolab-before ab9150f039baefa0cdc5eff4d92e2ade48adbef4
           ln -s "$PWD/node_modules" /tmp/aerolab-before/node_modules
           cp tests/browser/profile.spec.ts /tmp/aerolab-before/tests/browser/profile.spec.ts
           cd /tmp/aerolab-before

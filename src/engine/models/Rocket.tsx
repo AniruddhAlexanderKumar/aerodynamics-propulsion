@@ -1,4 +1,4 @@
-import {useEffect,useMemo} from 'react';
+import {useEffect,useLayoutEffect,useMemo} from 'react';
 import {CanvasTexture,Color,Float32BufferAttribute,LatheGeometry,Vector2,Shape,ExtrudeGeometry,SRGBColorSpace,RepeatWrapping} from 'three';
 
 /** A sealed fictional museum display. Coordinates are only artistic scene units.
@@ -33,7 +33,7 @@ export function Rocket({pressure=false,low=false,pressureStyle='nose'}:{pressure
  const texture=useMemo(finishTexture,[]);useEffect(()=>()=>texture.dispose(),[texture]);
  const body=useMemo(()=>new LatheGeometry(contour.map(p=>new Vector2(...p as [number,number])),low?48:80),[low]);
  useEffect(()=>()=>body.dispose(),[body]);
- useEffect(()=>{if(!pressure)return;const positions=body.attributes.position,colors=new Float32Array(positions.count*3);
+ useLayoutEffect(()=>{if(!pressure)return;const positions=body.attributes.position,colors=new Float32Array(positions.count*3);
   for(let i=0;i<positions.count;i++){const c=pressureColor(positions.getY(i),pressureStyle);colors.set([c.r,c.g,c.b],i*3)}
   body.setAttribute('color',new Float32BufferAttribute(colors,3));
  },[body,pressure,pressureStyle]);

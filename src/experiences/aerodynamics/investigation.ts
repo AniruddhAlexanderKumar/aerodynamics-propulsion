@@ -1,8 +1,13 @@
 import {create} from 'zustand';
+import type {RelativeSetting} from './relationships';
 import type {Mode} from './displayPaths';
 
 export type Illustration = {
   pace: 'slow'|'normal'|'fast';
+  lines: boolean;
+  tracers: boolean;
+  exampleMotion: RelativeSetting;
+  exampleDensity: RelativeSetting;
   density: 'sparse'|'standard'|'dense';
   pressure: 'nose'|'recovery';
   drag: 'resultant'|'contributions';
@@ -11,7 +16,7 @@ export type Illustration = {
   wake: 'outer'|'disturbed';
 };
 export const defaults: Illustration = {
-  pace:'normal',density:'standard',pressure:'nose',drag:'resultant',
+  pace:'normal',lines:true,tracers:true,exampleMotion:'reference',exampleDensity:'reference',density:'standard',pressure:'nose',drag:'resultant',
   boundary:'laminar',separation:'attached',wake:'disturbed'
 };
 type Cases = Record<Mode, Illustration>;
@@ -39,4 +44,4 @@ export function selected(s:Investigation,mode:Mode):Illustration {
 // These are animation/diagram settings, not a velocity field or test conditions.
 export const markerPace = (pace:Illustration['pace'])=>({slow:.5,normal:1,fast:1.8}[pace]);
 export const densityCount = (density:Illustration['density'],low:boolean)=>
-  ({sparse:2,standard:low?3:4,dense:low?4:6}[density]);
+  ({sparse:low?1:2,standard:low?2:3,dense:low?3:5}[density]);

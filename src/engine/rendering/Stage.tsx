@@ -1,11 +1,12 @@
 
-import {Component,useEffect,type ReactNode} from 'react';
-import {Canvas,useThree} from '@react-three/fiber';
+import {Component,useEffect,useRef,type ReactNode} from 'react';
+import {Canvas,useThree,useFrame} from '@react-three/fiber';
 import {OrbitControls,Grid,ContactShadows,Environment,Lightformer} from '@react-three/drei';
 import {useReplay} from '../../stores/replay';
 import {exhibits} from '../../content/exhibits';
-import {sample} from '../timeline/model';
-import {useInvestigation} from '../../experiences/aerodynamics/investigation';
+import {sample,CHAPTER_SECONDS} from '../timeline/model';
+import {useInvestigation,selected} from '../../experiences/aerodynamics/investigation';
+import type {Mode} from '../../experiences/aerodynamics/displayPaths';
 import {AeroScene} from '../../experiences/aerodynamics/AeroScene';
 import {PropulsionScene} from '../../experiences/propulsion/PropulsionScene';
 class SceneGuard extends Component<{children:ReactNode},{failed:boolean}>{
@@ -16,7 +17,7 @@ class SceneGuard extends Component<{children:ReactNode},{failed:boolean}>{
 function Camera({aero=false}:{aero?:boolean}){
  const preset=useReplay(s=>s.camera),rev=useReplay(s=>s.cameraRevision);
  const {camera,size}=useThree();const fit=aero?Math.max(1,1.45/(size.width/size.height)):1;
- useEffect(()=>{const positions=aero?{overview:[-2.8,2.0,8.0],side:[0,0,9.5],detail:[2,1.2,5.5]} as const:{overview:[6,3.5,9.6],side:[0,0,11.5],detail:[3,2,6.8]} as const;const [x,y,z]=positions[preset];camera.position.set(x*fit,y*fit,z*fit);camera.lookAt(0,0,0);camera.updateProjectionMatrix()},[camera,preset,rev,aero,fit]);
+ useEffect(()=>{const positions=aero?{overview:[-2.2,1.45,6.7],side:[0,0,7.3],detail:[2,1.2,5.5]} as const:{overview:[6,3.5,9.6],side:[0,0,11.5],detail:[3,2,6.8]} as const;const [x,y,z]=positions[preset];camera.position.set(x*fit,y*fit,z*fit);camera.lookAt(0,0,0);camera.updateProjectionMatrix()},[camera,preset,rev,aero,fit]);
  return <OrbitControls key={rev} makeDefault enablePan enableDamping={aero} dampingFactor={.10} minDistance={aero?2.5:4} maxDistance={24}/>;
 }
 function Exhibit(){
@@ -41,18 +42,37 @@ function Tunnel(){
 }
 function Invalidate(){
  const invalidate=useThree(s=>s.invalidate);
- useEffect(()=>{const a=useReplay.subscribe((s,p)=>{if(s.time!==p.time||s.cameraRevision!==p.cameraRevision||s.visuals!==p.visuals||s.quality!==p.quality)invalidate()});const b=useInvestigation.subscribe(()=>invalidate());return()=>{a();b()}},[invalidate]);
+ useEffect(()=>{
+  const a=useReplay.subscribe((s,p)=>{
+   if(s.cameraRevision!==p.cameraRevision||s.visuals!==p.visuals||s.quality!==p.quality){invalidate();return}
+   if(s.time===p.time)return;
+   const index=Math.min(5,Math.floor(s.time/CHAPTER_SECONDS)),oldIndex=Math.min(5,Math.floor(p.time/CHAPTER_SECONDS));
+   const mode=exhibits.aerodynamics[index].id as Mode;
+   if(index!==oldIndex||(s.visuals&&mode!=='pressure'&&mode!=='drag'&&selected(useInvestigation.getState(),mode).tracers))invalidate();
+  });
+  const b=useInvestigation.subscribe(()=>invalidate());return()=>{a();b()}
+ },[invalidate]);
+ return null;
+}
+// Opt-in diagnostics; read renderer counters from the previous completed frame.
+// No metrics polling/DOM writes in ordinary visits.
+function RenderDiagnostics(){
+ const gl=useThree(s=>s.gl),last=useRef(0);
+ useFrame(()=>{const now=performance.now();if(now-last.current<300)return;last.current=now;
+  const {calls,triangles,lines,points}=gl.info.render;
+  gl.domElement.dataset.renderStats=JSON.stringify({calls,triangles,lines,points,geometries:gl.info.memory.geometries,textures:gl.info.memory.textures});
+ });
  return null;
 }
 function WindTunnel(){
  const quality=useReplay(s=>s.quality),low=quality==='economy';
- return <SceneGuard><Canvas aria-label="Interactive 3D exhibit" dpr={low?.8:[1,1.25]} frameloop="demand" camera={{position:[-2.8,2.0,8.0],fov:37,near:.1,far:65}} gl={{antialias:!low,alpha:false,preserveDrawingBuffer:false}} fallback={<div role="alert" className="scene-error">WebGL is required for the 3D exhibit.</div>}>
+ return <SceneGuard><Canvas aria-label="Interactive 3D exhibit" dpr={low?.8:[1,1.25]} frameloop="demand" camera={{position:[-2.2,1.45,6.7],fov:37,near:.1,far:65}} gl={{antialias:!low,alpha:false,preserveDrawingBuffer:false}} fallback={<div role="alert" className="scene-error">WebGL is required for the 3D exhibit.</div>}>
  <color attach="background" args={['#171e23']}/><fog attach="fog" args={['#171e23',19,40]}/>
  <ambientLight intensity={.4}/><hemisphereLight args={['#c5dbe9','#34404b',1.35]}/>
  <directionalLight position={[2,5,5]} intensity={2.5} color="#f3f5f2"/><directionalLight position={[-5,1,-4]} intensity={2.2} color="#91c9ed"/>
  <Environment resolution={low?64:128} frames={1}><Lightformer form="rect" intensity={3.5} position={[0,4,3]} scale={5} target={[0,0,0]}/><Lightformer form="rect" intensity={1.8} position={[0,-2,-3]} scale={4} target={[0,0,0]} color="#8cb4d1"/></Environment>
  <gridHelper position={[0,-2.05,0]} args={[18,18,"#40505a","#27343b"]}/>
- <Tunnel/><Camera aero/><Invalidate/>
+ <Tunnel/><Camera aero/><Invalidate/>{new URLSearchParams(window.location.search).has("renderProfile")&&<RenderDiagnostics/>}
  </Canvas></SceneGuard>;
 }
 export function Stage(){const experience=useReplay(s=>s.experience);return experience==='aerodynamics'?<WindTunnel/>:<PropulsionStage/>}

@@ -1,22 +1,23 @@
 
 /** Unitless exhibit artwork, not dimensions, equations of motion, or flow predictions. */
 import {defaults,densityCount,markerPace,type Illustration} from './investigation';
+import {profileFraction} from './relationships';
 export type XYZ=[number,number,number];
 export type Mode='airflow'|'pressure'|'drag'|'boundary'|'separation'|'wake';
 export interface Trace { points:XYZ[]; color:string; rate:number; }
 const smooth=(v:number)=>{const p=Math.max(0,Math.min(1,v));return p*p*(3-2*p)};
 const TAU=Math.PI*2;
 export const wrap=(v:number)=>((v%1)+1)%1;
-const line=(fn:(u:number)=>XYZ,color:string,rate=.15):Trace=>({points:Array.from({length:101},(_,i)=>fn(i/100)),color,rate});
+const line=(fn:(u:number)=>XYZ,color:string,rate=.15):Trace=>({points:Array.from({length:65},(_,i)=>fn(i/64)),color,rate});
 /** Draw over a generic display envelope; the near-wall panel is an isolated diagram. */
 export function traces(mode:Mode,low=false,settings:Illustration=defaults):Trace[]{
  const result:Trace[]=[];
  if(mode==='boundary'){
-  for(let n=0;n<7;n++){const d=n/6;const pace=settings.boundary==='laminar'?d:d===0?0:Math.sqrt(d);result.push(line(u=>[1.15-3.4*u,.91+d*.72,.7],n===0?'#d9a764':n<3?'#4885bd':'#79d9e4',pace*.18));}
+  for(let n=0;n<7;n++){const d=n/6;const pace=profileFraction(settings.boundary,d);result.push(line(u=>[1.15-3.4*u,.91+d*.72,.7],n===0?'#d9a764':n<3?'#4885bd':'#79d9e4',pace*.18));}
   return result;
  }
  if(mode==='drag'||mode==='pressure')return result;
- const rings=densityCount(settings.density,low), around=low?9:12;
+ const rings=densityCount(settings.density,low), around=low?8:12;
  const separated=mode==='separation'&&settings.separation==='separated', disturbed=mode==='wake'&&settings.wake==='disturbed';
  for(let r=0;r<rings;r++)for(let j=0;j<around;j++){
   const a=TAU*(j+.5)/around, lane=.36+r*.43;

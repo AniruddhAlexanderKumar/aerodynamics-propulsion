@@ -63,3 +63,33 @@ Browser tests capture all six modified illustrations and use a short Chromium
 CDP/animation-frame profile for baseline and current revisions on the same CI
 runner. This is a main-thread/software-rendering observation, not a GPU benchmark
 or a guarantee of device performance.
+
+### V4 classroom relationships and presentation
+
+The display is a sealed, unscaled sculpture with an original canvas-painted
+exhibit livery. The basic exterior silhouette is retained and the presentation
+uses fewer radial segments, a static line grid, a closer camera and bounded DPR.
+No external model or texture license is needed.
+
+The separate classroom comparison in Pressure and Drag illustrates the
+mathematical dependence of dynamic pressure on relative density and squared
+relative motion. Its factors (half, reference, double) are dimensionless, its
+reference is unspecified, and the result is a ratio, not pascals or newtons.
+The relationship is **not** evaluated against the rocket geometry, and the
+colour overlays and arrows are schematic. No vehicle dimensions, coefficients,
+force values, Reynolds numbers, or operating conditions are inferred. The
+two normalized boundary-layer curves are generic diagram shapes illustrating
+no slip and fuller profiles, not empirical correlations or a prediction.
+
+Sources:
+- NASA Glenn, Dynamic Pressure: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/dynamic-pressure/
+- NASA Glenn, Drag Equation: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/
+- OpenStax University Physics, 14.6 Bernoulli's Equation: https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation
+- NASA Glenn, Boundary Layer: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/boundary-layer/
+
+The browser profiling workflow compares the same 1.5-second CDP/RAF test on
+the previous ab9150f revision and the current revision on the same runner.
+An opt-in `?renderProfile=1` diagnostics view reports Three.js draw calls,
+triangles, lines, points, geometries and textures; these are renderer counters,
+not GPU timings. Paused playback no longer schedules an idle clock loop; the
+Aero viewport avoids invalidating static exhibits on animation-only ticks.
