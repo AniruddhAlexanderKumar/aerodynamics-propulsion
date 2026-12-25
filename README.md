@@ -93,3 +93,22 @@ An opt-in `?renderProfile=1` diagnostics view reports Three.js draw calls,
 triangles, lines, points, geometries and textures; these are renderer counters,
 not GPU timings. Paused playback no longer schedules an idle clock loop; the
 Aero viewport avoids invalidating static exhibits on animation-only ticks.
+
+### V5 studio presentation and render cost
+
+V5 retains the sealed, unscaled display form rather than introducing a real
+aerospace design asset. The original procedural livery and studio matcap
+texture are authored in source (no third-party assets or licence obligations).
+The fixed view-space shading approximates softbox highlights without an
+environment-map generation pass or physically based lighting shader. It is an
+artistic presentation, not PBR or a physical material measurement. The grid
+and muted tracers are designed to leave the display legible. The absent
+foreground tracer sectors are a presentation cutaway, not missing computed
+flow data. Standard rendering uses DPR 1; Economy uses DPR 0.75 plus existing
+reduced geometry and tracer counts. No actual vehicle performance is computed.
+The classroom ratio test now covers all nine supported motion/density
+combinations and validates the two schematic profile types.
+
+The CI profile now compares V4 (1ec9f2d0) to the current revision on the same
+runner, using the same existing fixture; GPU timings and physical GPU
+performance are not inferred from software-rendered frame cadence.

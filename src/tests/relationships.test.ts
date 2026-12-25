@@ -20,3 +20,19 @@ describe('independent classroom relationship comparisons',()=>{
   expect(profileFraction('laminar',.25)).toBe(.25);
  });
 });
+
+describe('classroom ratios across all supported conditions',()=>{
+ it.each([
+ ['half','half',.125],['half','reference',.25],['half','double',.5],
+ ['reference','half',.5],['reference','reference',1],['reference','double',2],
+ ['double','half',2],['double','reference',4],['double','double',8],
+ ] as const)('motion %s and density %s yield %s times the reference',(v,rho,expected)=>{
+  expect(pressureComparison(v,rho)).toBe(expected);
+ });
+ it('checks profile ordering and rejects unknown profiles',()=>{
+  expect(()=>profileFraction('unknown' as never,.5)).toThrow(RangeError);
+  for(const d of [.01,.1,.25,.5,.75,.99]){
+   expect(profileFraction('turbulent',d)).toBeGreaterThan(profileFraction('laminar',d));
+  }
+ });
+});

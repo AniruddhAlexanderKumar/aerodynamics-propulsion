@@ -49,3 +49,14 @@
 .wind-lab .annotation p{margin:0 0 2px}
 .wind-lab .transport{background:#141d21;padding:5px 18px}
 @media(max-width:650px){.wind-lab .aero-toolbar .tools-row{padding:7px 9px;gap:6px 10px}.wind-lab .viewport{height:52dvh;min-height:300px}.wind-lab .scene-title{left:12px;top:10px}.wind-lab .experiment-strip,.wind-lab .annotation,.wind-lab .transport{padding:7px 9px}.wind-lab .principle-row{gap:8px}.wind-lab .experiment-actions{margin-left:0}}
+
+/* V5: compact labels, wider uninterrupted studio view. */
+.wind-lab .scene-title{top:14px;left:18px}
+.wind-lab .scene-title h1{font-size:20px;font-weight:550}
+.wind-lab .scene-title p{font-size:9px;letter-spacing:.14em}
+.wind-lab .topbar{padding-block:4px}
+.wind-lab .aero-toolbar .tools-row{padding-block:5px}
+.wind-lab .experiment-strip{padding-block:6px}
+.wind-lab .annotation{padding-block:5px}
+.wind-lab .scene-bottom{color:#aab7bb}
+@media(max-width:650px){.wind-lab .scene-title{left:12px;top:10px}.wind-lab .scene-title h1{font-size:18px}}

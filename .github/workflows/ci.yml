@@ -21,12 +21,17 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Profile previous revision on the same runner
         run: |
-          git worktree add --detach /tmp/aerolab-before ab9150f039baefa0cdc5eff4d92e2ade48adbef4
+          git worktree add --detach /tmp/aerolab-before 1ec9f2d0db8f2e9b300c06b71626ccfd274cb5c9
           ln -s "$PWD/node_modules" /tmp/aerolab-before/node_modules
           cp tests/browser/profile.spec.ts /tmp/aerolab-before/tests/browser/profile.spec.ts
           cd /tmp/aerolab-before
           npm run build
-          AERO_PROFILE_REVISION=baseline npm run test:browser -- --grep 'rendering profile'
+          AERO_PROFILE_REVISION=baseline npm run test:browser -- --grep 'rendering profile|each investigation changes|opt-in renderer'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-browser-evidence
+          path: /tmp/aerolab-before/test-results/
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()

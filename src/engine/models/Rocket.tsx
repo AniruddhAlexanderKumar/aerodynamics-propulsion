@@ -1,4 +1,5 @@
 import {useEffect,useLayoutEffect,useMemo} from 'react';
+import {studioFinish} from './studioFinish';
 import {useThree} from '@react-three/fiber';
 import {CanvasTexture,Color,Float32BufferAttribute,LatheGeometry,Vector2,Shape,ExtrudeGeometry,SRGBColorSpace,RepeatWrapping} from 'three';
 
@@ -9,20 +10,21 @@ const contour=[[0,-3.02],[.48,-3.02],[.62,-2.96],[.75,-2.72],[.79,-2.37],[.79,-1
 function finishTexture(){
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
  const ctx=canvas.getContext('2d')!;
- ctx.fillStyle='#cbd0ce';ctx.fillRect(0,0,1024,512);
- // Original painted exhibit livery. No external artwork or operational details.
- ctx.fillStyle='#8f9ca0';ctx.fillRect(0,405,1024,107);
- ctx.fillStyle='#e0dfd3';ctx.fillRect(0,0,1024,174);
- ctx.fillStyle='#394a51';ctx.fillRect(0,388,1024,12);
- ctx.fillStyle='#526166';ctx.fillRect(0,175,1024,5);
- ctx.fillStyle='#a9b5b7';ctx.fillRect(0,289,1024,5);
- ctx.strokeStyle='rgba(38,53,60,.20)';ctx.lineWidth=1;
- for(let x=0;x<1024;x+=128){ctx.beginPath();ctx.moveTo(x,183);ctx.lineTo(x,386);ctx.stroke();}
- for(const x of [128,640]){
-  ctx.fillStyle='#263a43';ctx.fillRect(x,222,230,39);
-  ctx.fillStyle='#e8e9df';ctx.font='bold 25px Arial';ctx.fillText('AEROLAB',x+12,250);
-  ctx.fillStyle='#344952';ctx.font='12px Arial';ctx.fillText('DISPLAY  /  AL–04',x+12,278);
-  ctx.fillStyle='#bc783c';ctx.fillRect(x,285,66,4);
+ ctx.fillStyle='#e0e3e1';ctx.fillRect(0,0,1024,512);
+ // Painted exhibition graphics, not structural or operational details.
+ ctx.fillStyle='#adb8bc';ctx.fillRect(0,407,1024,105);
+ ctx.fillStyle='#f0eee7';ctx.fillRect(0,0,1024,174);
+ ctx.fillStyle='#34454e';ctx.fillRect(0,387,1024,18);
+ ctx.fillStyle='#b8733f';ctx.fillRect(0,381,1024,5);
+ ctx.fillStyle='#68777c';ctx.fillRect(0,175,1024,3);
+ ctx.fillStyle='#bcc7c9';ctx.fillRect(0,289,1024,2);
+ ctx.strokeStyle='rgba(30,47,57,.19)';ctx.lineWidth=1;
+ for(let x=0;x<1024;x+=128){ctx.beginPath();ctx.moveTo(x,181);ctx.lineTo(x,380);ctx.stroke();}
+ for(const x of [48,304,560,816]){
+  ctx.save();ctx.translate(x,366);ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#293c45';ctx.font='bold 28px Arial';ctx.fillText('AEROLAB',0,0);
+  ctx.fillStyle='#4c6068';ctx.font='12px Arial';ctx.fillText('DISPLAY 05',0,18);
+  ctx.fillStyle='#bb7641';ctx.fillRect(0,25,42,3);ctx.restore();
  }
  const texture=new CanvasTexture(canvas);texture.colorSpace=SRGBColorSpace;texture.wrapS=RepeatWrapping;texture.anisotropy=4;return texture;
 }
@@ -32,6 +34,7 @@ const pressureColor=(y:number,style:string)=>{
 };
 export function Rocket({pressure=false,low=false,pressureStyle='nose'}:{pressure?:boolean;low?:boolean;pressureStyle?:string}){
  const texture=useMemo(finishTexture,[]);useEffect(()=>()=>texture.dispose(),[texture]);
+ const matcap=useMemo(studioFinish,[]);useEffect(()=>()=>matcap.dispose(),[matcap]);
  const invalidate=useThree(s=>s.invalidate);
  const body=useMemo(()=>{const geo=new LatheGeometry(contour.map(p=>new Vector2(...p as [number,number])),low?48:80);geo.setAttribute('color',new Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3),3));return geo},[low]);
  useEffect(()=>()=>body.dispose(),[body]);
@@ -43,10 +46,10 @@ export function Rocket({pressure=false,low=false,pressureStyle='nose'}:{pressure
  useEffect(()=>()=>fin.dispose(),[fin]);
  return <group rotation={[0,0,-Math.PI/2]}>
   <mesh geometry={body}>
-   {pressure?<meshStandardMaterial key={`overlay-${pressureStyle}`} vertexColors metalness={.04} roughness={.7}/>:<meshStandardMaterial key="finish" map={texture} color="#f3f2ed" metalness={.38} roughness={.34} envMapIntensity={.85}/>}
+   {pressure?<meshMatcapMaterial key={`overlay-${pressureStyle}`} vertexColors matcap={matcap}/>:<meshMatcapMaterial key="finish" map={texture} matcap={matcap}/>}
   </mesh>
-  {[-1.79,.98,-2.4].map(y=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.793,.009,4,low?32:56]}/><meshStandardMaterial color={pressure?'#5b899e':'#48585d'} roughness={.64} metalness={.4}/></mesh>)}
-  {[Math.PI/4,Math.PI*3/4,Math.PI*5/4,Math.PI*7/4].map(a=><group rotation={[0,a,0]} key={a}><mesh geometry={fin} position={[0,0,-.0375]}><meshStandardMaterial color={pressure?'#4383a4':'#8a9ca2'} metalness={.44} roughness={.34}/></mesh></group>)}
-  <mesh position={[0,-3.035,0]}><cylinderGeometry args={[.45,.45,.025,low?24:40]}/><meshStandardMaterial color={pressure?'#295a8a':'#3e4e54'} roughness={.62} metalness={.25}/></mesh>
+  {[-1.79,.98,-2.4].map(y=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.793,.009,4,low?32:56]}/><meshMatcapMaterial matcap={matcap} color={pressure?'#5b899e':'#48585d'}/></mesh>)}
+  {[Math.PI/4,Math.PI*3/4,Math.PI*5/4,Math.PI*7/4].map(a=><group rotation={[0,a,0]} key={a}><mesh geometry={fin} position={[0,0,-.0375]}><meshMatcapMaterial matcap={matcap} color={pressure?'#4383a4':'#acbcc2'}/></mesh></group>)}
+  <mesh position={[0,-3.035,0]}><cylinderGeometry args={[.45,.45,.025,low?24:40]}/><meshMatcapMaterial matcap={matcap} color={pressure?'#295a8a':'#3e4e54'}/></mesh>
  </group>;
 }

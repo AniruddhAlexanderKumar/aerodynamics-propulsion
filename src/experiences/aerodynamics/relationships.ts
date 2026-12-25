@@ -18,6 +18,7 @@ export function pressureComparison(motion:RelativeSetting,density:RelativeSettin
  * Both have zero velocity at the diagram wall and reach the reference value.
  */
 export function profileFraction(kind:'laminar'|'turbulent',distance:number):number{
+ if(kind!=='laminar'&&kind!=='turbulent')throw new RangeError('Unknown teaching profile');
  if(!Number.isFinite(distance)||distance<0||distance>1)throw new RangeError('Diagram distance must be between zero and one');
  return kind==='laminar'?distance:Math.sqrt(distance);
 }

@@ -21,6 +21,8 @@ export function traces(mode:Mode,low=false,settings:Illustration=defaults):Trace
  const separated=mode==='separation'&&settings.separation==='separated', disturbed=mode==='wake'&&settings.wake==='disturbed';
  for(let r=0;r<rings;r++)for(let j=0;j<around;j++){
   const a=TAU*(j+.5)/around, lane=.36+r*.43;
+  // Presentation cutaway: leave an unobstructed window through the tracer artwork.
+  if(Math.abs(Math.cos(a))<.35)continue;
   result.push(line(u=>{
    const x=6.1-13.3*u;
    // An illustrative displacement of dye tracks, not a solved field.
