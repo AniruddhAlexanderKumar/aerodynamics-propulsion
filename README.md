@@ -150,3 +150,14 @@ Run `npm run typecheck`, `npm test`, `npm run build` and
 a rewind screenshot, a mobile screenshot and a browser-recorded WebM of
 the uninterrupted film. The original wind-tunnel performance numbers above
 are historical; this is a different scene and cannot be compared directly.
+
+### Flight presentation refinement
+
+The Flight Study interface now keeps stage text and its qualitative legend in
+one explanation bar below the canvas. View, overlay, rendering-quality and
+fullscreen controls are grouped under the header settings button. Playback
+and the chapter indicators use a single compact transport area. The film
+uses an optional flight-only material finish, original painted cloud and
+planet textures, a shaded display platform and a soft symbolic transition
+light. The storyboard, time sampler, cue order, replay actions, and Propulsion
+module are unchanged. The planet is artistic, not a geographic texture.
